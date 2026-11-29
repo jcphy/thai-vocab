@@ -1374,6 +1374,8 @@ body.has-dock .auto-bar{ top:62px; }
 :root:root:root body{ padding-bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom)); }
 body.qz-full #appNav, body.kb-open #appNav{ display:none; }
 :root:root:root #toast{ bottom:calc(var(--navh) + 14px + env(safe-area-inset-bottom)); }
+/* 短文：點字詞跳出的意思卡，要浮在底部導覽列上方，不要被它蓋住 */
+:root:root:root .rd-pop{ bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom)); z-index:5; }
 
 /* 分區裡的頁面：分段按鈕 */
 #subNav{ display:flex; gap:3px; width:100%; padding:4px; border-radius:15px; background:var(--track); }
@@ -1383,6 +1385,7 @@ body.qz-full #appNav, body.kb-open #appNav{ display:none; }
 
 @media (min-width:900px){
   :root:root:root body{ padding-left:220px; padding-bottom:24px; }
+  :root:root:root .rd-pop{ bottom:12px; }
   #appNav{ top:0; right:auto; width:220px; display:flex; flex-direction:column; gap:2px; padding:calc(22px + env(safe-area-inset-top)) 12px 24px max(12px, env(safe-area-inset-left)); overflow:auto;
     background:var(--surface); border-top:0; border-right:1px solid var(--border); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
   #appNav .an-main{ flex-direction:row; justify-content:flex-start; gap:10px; min-height:42px; padding:0 10px; color:var(--ink); font-size:15px; font-weight:600; }
@@ -6173,6 +6176,7 @@ function _warmAudio(src){ if(_warm.has(src)) return; if(_warm.size > 600) _warm.
 function prefetchAudio(text){ if(MUTED) return; const src = audioFor(text); if(src){ _warmAudio(src); } }
 function speak(text){
   if(MUTED) return;   // 靜音：什麼都不播、也不跳提示
+  try{ AUTO.pause(); }catch(e){}   // 自動播放中另外播了別的音檔：先暫停自動播放（可再按「繼續播放」接著播）
   const src = audioFor(text);
   if(src){
     try{
@@ -6520,6 +6524,7 @@ document.getElementById("speakFlashExBtn").onclick = (e) => {
 const AUTO = (function(){
   let tok = 0, on = false;
   let prog = "";
+  let paused = null, cur = null;   // paused：被別的音檔打斷時記住播到哪；cur：目前這一步的「重新播這一步」函式
   // 自動播放時讓螢幕保持亮著（Screen Wake Lock）；停止、離開頁面就放開
   let _wl = null, _wlBusy = false;
   const wake = async want => {
@@ -6528,11 +6533,18 @@ const AUTO = (function(){
       else if(_wl){ const w = _wl; _wl = null; await w.release(); }
     }catch(e){ _wl = null; }
   };
-  const sync0 = () => document.querySelectorAll(".auto-btn").forEach(b => { b.classList.toggle("on", on); b.textContent = on ? "■ 停止播放" + (prog ? "（" + prog + "）" : "") : "▶ 自動播放"; });
+  const sync0 = () => document.querySelectorAll(".auto-btn").forEach(b => { b.classList.toggle("on", on); b.classList.toggle("paused", !!paused && !on); b.textContent = on ? "■ 停止播放" + (prog ? "（" + prog + "）" : "") : paused ? "▶ 繼續播放" + (prog ? "（" + prog + "）" : "") : "▶ 自動播放"; });
   const sync = () => { sync0(); wake(on); };
   const opened = new Set();
   function clear(){ document.querySelectorAll(".auto-hl").forEach(e => e.classList.remove("auto-hl")); opened.forEach(ex => ex.classList.remove("show")); opened.clear(); }
-  function stop(){ tok++; on = false; prog = ""; ctx = null; clear(); sync(); }
+  function stop(){ tok++; on = false; prog = ""; ctx = null; paused = null; cur = null; clear(); sync(); }
+  // 自動播放時，如果使用者另外點了別的音檔（單字喇叭、例句、短文單字…）：不要整個停掉，改成「暫停播放」，
+  // 記住播到哪一步；按「繼續播放」會從被打斷的那一步重新唸起，接著往下播
+  function pause(){
+    if(!on || !cur) return;
+    tok++; on = false; ctx = null; paused = {fn: cur}; cur = null; sync();
+  }
+  function resume(){ const p = paused; paused = null; if(p) p.fn(); }
   // 播一句並等它「真的播完」才回呼。某個音檔載入失敗／被瀏覽器擋下時：先換一個新的 Audio 重試一次，
   // 還是不行就改用內建語音，再不行才依字數等一小段時間，不會連續快速跳過後面的句子。
   function speakWait(text, done, alive){
@@ -6582,6 +6594,7 @@ const AUTO = (function(){
     const step = i => { clear(); if(tok !== my) return;
       if(i >= rows.length || !rows[i].isConnected){ stop(); return; }
       if(showProg){ prog = (i + 1) + "/" + rows.length; sync(); }
+      cur = () => runList(rows, textOf, rowSel, i, showProg, exOf);
       const r = rows[i]; r.classList.add("auto-hl"); if(idle() || i === i0) r.scrollIntoView({block:"center", behavior:"smooth"});
       const exT = AUTOEX && exOf ? exOf(r) : "";
       if(exT){ const ex = r.querySelector(".example"); if(ex && !ex.classList.contains("show")){ ex.classList.add("show"); opened.add(ex); } }
@@ -6593,7 +6606,7 @@ const AUTO = (function(){
     if(!flashDeck.length) return;
     const my = ++tok; on = true; sync();
     const step = i => { if(tok !== my) return; if(i >= flashDeck.length){ stop(); return; }
-      flashIndex = i; renderFlashcard(); const el = document.getElementById("flashcard"); pageAnim(el, 1); el.classList.add("auto-hl");
+      flashIndex = i; cur = () => runFlash(); renderFlashcard(); const el = document.getElementById("flashcard"); pageAnim(el, 1); el.classList.add("auto-hl");
       const v = flashDeck[i], fin = () => { el.classList.remove("auto-hl"); step(i + 1); };
       speakThen(v.thai, () => { if(AUTOEX && v.ex){ el.classList.add("flipped"); speakThen(exTh(v.ex), fin, my); } else fin(); }, my); };
     step(flashIndex);
@@ -6607,7 +6620,7 @@ const AUTO = (function(){
         const want = sl ? +sl.dataset.i : PHR.pickOf(key); return steps.findIndex(x => x.key === key && x.si === (want || 0)); }};
     const step = i => { clear(); if(tok !== my) return;
       if(i >= steps.length){ stop(); return; }
-      prog = (i + 1) + "/" + steps.length; sync();
+      prog = (i + 1) + "/" + steps.length; sync(); cur = () => runPhr(i);
       const el = steps[i].go(); if(!el || !el.isConnected){ stop(); return; }
       el.classList.add("auto-hl"); if(idle() || i === i0) el.scrollIntoView({block:"center", behavior:"smooth"});
       speakThen(steps[i].text, () => step(i + 1), my); };
@@ -6620,6 +6633,7 @@ const AUTO = (function(){
     runList([...document.querySelectorAll("#rdBody .rd-title, #rdBody .rd-sent")], r => r.dataset.th, ".rd-title, .rd-sent", 0, true);
   }
   function toggle(){ if(on){ stop(); return; }
+    if(paused){ resume(); return; }
     if(document.getElementById("readView").style.display === "block" && document.querySelector("#rdBody .rd-wr")) runRdWords();
     else if(document.getElementById("readView").style.display === "block" && document.querySelector("#rdBody .rd-text")) runRdText();
     else if(document.getElementById("phraseView").style.display === "block") runPhr();
@@ -6631,14 +6645,14 @@ const AUTO = (function(){
   document.addEventListener("click", e => { if(on && e.target.closest("#viewTabs button")) leave(); }, true);   // 切到別的分頁（地圖、測驗…）也停止
   document.addEventListener("click", e => {   // 播放中點某個字／某一句：從那裡重新開始接著播
     if(!on || !ctx) return; const t = e.target; if(!t.closest || t.closest(".auto-btn")) return;
-    if(t.closest(".rd-tok, #rdPop, .rd-pop")){ stop(); try{ if(_audioEl) _audioEl.pause(); }catch(x){} return; }   // 點到短文裡的單字：停止自動播放，照原本的方式唸單字並顯示意思
+    if(t.closest(".rd-tok, #rdPop, .rd-pop")){ pause(); try{ if(_audioEl) _audioEl.pause(); }catch(x){} return; }   // 點到短文裡的單字：暫停自動播放（可按「繼續播放」接著播），照原本的方式唸單字並顯示意思
     let i = -1;
     if(ctx.find) i = ctx.find(t); else { const row = ctx.rowSel && t.closest(ctx.rowSel); if(row) i = ctx.rows.indexOf(row); }
     if(i < 0) return;
     if(t.closest("button, a, input, select, textarea") && !t.closest(ctx.allow || ".rd-say")) return;   // 卡片裡的其他按鈕照原本功能
     e.stopPropagation(); e.preventDefault(); ctx.go(i);
   }, true);
-  return {stop, toggle};
+  return {stop, toggle, pause};
 })();
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest(".auto-btn")){ e.stopPropagation(); AUTO.toggle(); } }, true);
 ["refBtn","flashBtn","mapBtn","travelBtn","phraseBtn","alphaBtn","regionBtn","readBtn","culBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => AUTO.stop()));
