@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """รถไฟ / ฌอ เฌอ / ปอ ปลา / ฮอ นกฮูก 每個字用幾種寫法各產生一份試聽檔（男女聲），存到 items_try/，不會動到 audio。
 用法：export GOOGLE_TTS_KEY="你的金鑰"; python3 try_items.py"""
-import os, base64, getpass
+import os, base64
 import make_audio as M
-key = os.environ.get("GOOGLE_TTS_KEY") or getpass.getpass("請貼上 Google Cloud API 金鑰（不會顯示）：").strip()
-voices = M.thai_voices(key)
+key = M.get_key()
+try: voices = M.thai_voices(key)
+except Exception as e: raise SystemExit("無法取得語音清單：" + M.mask(e, key))
 OUT = os.path.join(M.HERE, "items_try"); os.makedirs(OUT, exist_ok=True)
 def letter_vars(t):
     a, b = t.split(" ")
@@ -23,4 +24,4 @@ for g in ("f", "m"):
                     "audioConfig": {"audioEncoding": "MP3", "speakingRate": 1.0}})
                 data = base64.b64decode(res["audioContent"])
                 open(os.path.join(OUT, f"{g}_{tag}_{name}.mp3"), "wb").write(data); print(g, tag, name, len(data))
-            except Exception as e: print(g, tag, name, "失敗", e)
+            except Exception as e: print(g, tag, name, "失敗", M.mask(e, key))

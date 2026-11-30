@@ -24,7 +24,7 @@
                                              （不動正式的 audio/）
 只需要 macOS 內建的 Python 3，不用安裝任何套件。
 """
-import argparse, base64, getpass, hashlib, json, os, sys, time, urllib.error, urllib.request
+import argparse, base64, getpass, hashlib, json, os, shutil, sys, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIST = os.path.join(HERE, "audio_list.json")
@@ -45,6 +45,28 @@ SYNTH = {
 
 def fname(text):
     return hashlib.md5(text.encode("utf-8")).hexdigest()[:12] + ".mp3"
+
+
+def get_key():
+    """讀環境變數或請使用者貼上；去掉前後空白與換行。"""
+    return (os.environ.get("GOOGLE_TTS_KEY") or "").strip() or getpass.getpass("請貼上 Google Cloud API 金鑰（不會顯示）：").strip()
+
+
+def mask(err, key):
+    """錯誤訊息裡的金鑰換成 ***。"""
+    s = str(err)
+    return s.replace(key, "***") if key else s
+
+
+def backup(path, root):
+    """覆蓋正式音檔前，把舊檔複製到 root/f 或 root/m。"""
+    if not os.path.isfile(path):
+        return
+    d = os.path.join(root, "m" if os.path.basename(os.path.dirname(path)) == "m" else "f")
+    os.makedirs(d, exist_ok=True)
+    dst = os.path.join(d, os.path.basename(path))
+    if not os.path.exists(dst):          # 同一次執行只留最原始的版本
+        shutil.copyfile(path, dst)
 
 
 def call(url, body=None):
@@ -113,7 +135,7 @@ def run_set(key, voices, texts, cfg, voice, rate, redo):
             except Exception as e:
                 if attempt == 2:
                     fail += 1
-                    print(f"\n  失敗：{t}　{str(e).replace(key, '***')}")
+                    print(f"\n  失敗：{t}　{mask(e, key)}")
                 else:
                     time.sleep(2 * (attempt + 1))
         print(f"\r  進度 {i}/{len(todo)}", end="", flush=True)
@@ -136,19 +158,21 @@ def main():
     a = ap.parse_args()
     if a.list != LIST and not a.out:
         sys.exit("用 --list 指定其他清單時，請同時給 --out，否則會把正式的 manifest.js 改成只剩這份清單。")
+    if a.list != LIST and os.path.realpath(os.path.join(a.out or HERE, "audio")) == os.path.realpath(os.path.join(HERE, "audio")):
+        sys.exit("--out 指到了正式的 audio/，會把 manifest.js 改成只剩這份清單。請換一個輸出資料夾，例如 --out out。")
     if a.out:
         for g, sub in (("f", "audio"), ("m", os.path.join("audio", "m"))):
             SETS[g]["dir"] = os.path.join(os.path.abspath(a.out), sub)
     if a.voice and a.gender == "both":
         sys.exit("指定 --voice 時，請同時用 --gender f 或 --gender m 說明是哪一套。")
 
-    key = os.environ.get("GOOGLE_TTS_KEY") or getpass.getpass("請貼上 Google Cloud API 金鑰（不會顯示）：").strip()
+    key = get_key()
     if not key:
         sys.exit("沒有金鑰，結束。")
     try:
         voices = thai_voices(key)
     except Exception as e:
-        sys.exit("無法取得語音清單，請確認金鑰正確、且已啟用 Cloud Text-to-Speech API。\n" + str(e).replace(key, "***"))
+        sys.exit("無法取得語音清單，請確認金鑰正確、且已啟用 Cloud Text-to-Speech API。\n" + mask(e, key))
     if a.list_voices:
         label = {"FEMALE": "女聲", "MALE": "男聲"}
         print("\n".join(f"{n}　{label.get(g, g)}" for n, g in sorted(voices)) or "（沒有泰語語音）")

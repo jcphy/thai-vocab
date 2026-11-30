@@ -12,7 +12,7 @@
 
 金鑰同 make_audio.py：先 export GOOGLE_TTS_KEY="你的金鑰"，或執行時貼上（只有步驟一需要）。
 """
-import argparse, base64, getpass, hashlib, os, shutil, sys, time
+import argparse, base64, hashlib, os, shutil, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_audio as M
 
@@ -42,10 +42,12 @@ def main():
     fn = hashlib.md5(w.encode("utf-8")).hexdigest()[:12] + ".mp3"
 
     if a.apply:
+        bk = os.path.join(OUT, "backup", time.strftime("%Y%m%d-%H%M%S"))
         for item in a.apply:
             g, code = item.split("=")
             src = os.path.join(OUT, f"{g}_{code}.mp3")
             dst = os.path.join(HERE, "audio" if g == "f" else os.path.join("audio", "m"), fn)
+            M.backup(dst, bk)
             shutil.copyfile(src, dst)
             print("已換：", "女聲" if g == "f" else "男聲", code, "→", dst)
         return
@@ -54,8 +56,11 @@ def main():
     if a.split:
         V["S"] = ("音節拆開", {"text": a.split}, 0.9)
         V["T"] = ("音節拆開加逗號", {"text": a.split.replace(" ", ", ")}, 0.9)
-    key = os.environ.get("GOOGLE_TTS_KEY") or getpass.getpass("請貼上 Google Cloud API 金鑰（不會顯示）：").strip()
-    voices = M.thai_voices(key)
+    key = M.get_key()
+    try:
+        voices = M.thai_voices(key)
+    except Exception as e:
+        sys.exit("無法取得語音清單：" + M.mask(e, key))
     base = {g: M.pick_voice(voices, M.SETS[g]) for g in "fm"}
     for g in "fm":
         for code, (desc, inp, rate) in V.items():
@@ -65,7 +70,7 @@ def main():
                 res = M.call(f"{M.API}/text:synthesize?key={key}", body)
                 open(os.path.join(OUT, f"{g}_{code}.mp3"), "wb").write(base64.b64decode(res["audioContent"]))
             except Exception as e:
-                print(f"  略過 {g}-{code}：{e}")
+                print(f"  略過 {g}-{code}：{M.mask(e, key)}")
             time.sleep(0.05)
     btn = lambda g, c: f'<button onclick="new Audio(\'{g}_{c}.mp3\').play()">{"女" if g == "f" else "男"}{c}</button>'
     rows = "".join(f"<tr><td><b>{c}</b></td><td>{d}</td><td>{btn('f', c)} {btn('m', c)}</td></tr>" for c, (d, _, _) in V.items())
