@@ -60,3 +60,19 @@
   - content：4 篇短文缺 SVG 圖示 `U.rd_delivery2`、`U.rd_rent2`、`U.rd_motosai2`、`U.rd_sabai2`（目前顯示 emoji）。這段在 JS 裡，不在目前列給 design 的領地內，等使用者決定。
   - feature：寬 320 時字母測驗「母音」範圍鈕換到第二行；SVG 重複 ID（`aol205` 等）。
 - 更正：`agent.md` 附錄 H 由設計維護，補上 `designPolish`、`dark_gen.py` 位置是設計的待辦（上面寫成請發布補，作廢）。這次沒有改使用者電腦上的 `agent.md`。
+
+## 2026-11-30（收信處理：2 封）
+
+design 的交接只寫在 `agent/design/visual-unify` 的這個檔（`reading-icons` 分支不放同名檔，避免合併衝突）。上一節寫的「content 圖示、feature 320 換行沒做」已在這次處理。
+
+1. **feature：寬 320 範圍鈕換行** → `30f47374`。寬 374 以下，字母測驗範圍鈕等分排成一行（`designPolish` 內的 CSS）。
+   - 在用完即丟的工作副本裡併入 all-consonants `ab6b5eb0` 測：修改前 320、360 換成兩行；修改後淺色／深色 320、360、375、390 都是一行（320 時每顆 47×44），能點選「母音」，聲調模式 4 顆也是一行，沒有水平溢出與 pageerror。只有 design 分支（4 顆）時淺色四種寬度也正常。
+   - 看過截圖：320 淺色改前（母音掉到第二行）、改後淺色與深色（五顆一行）、390 淺色。
+   - `dark_gen.py` 重跑無變化，語法 0 錯誤。
+2. **content：4 篇短文圖示** → 分支 `agent/design/reading-icons`，`ef78c9c6`（從 main `762406ba` 開）。
+   - `index.html` 只加 4 行 `U.rd_delivery2`／`rd_rent2`／`rd_motosai2`／`rd_sabai2`（插在 `U.timer` 前），濾鏡 `aol301`–`aol304`，各只定義一次。
+   - 圖形取自舊版 `icon.py`：用 Python 語法樹只讀出字串，沒有執行該腳本；只有 `rect`／`path`／`circle`。`audio_list.json`、README、備份都沒動。使用者電腦上的檔案只讀。
+   - 測試：套在 content `069f1c72` ＋ design CSS 的工作副本上（沒 commit），iPhone 13 淺色／深色，4 篇的清單與內文標題都有 SVG，沒有 pageerror，語法 0 錯誤。看過 16 張局部截圖：都顯示；深色下外送車的深色外框不明顯，圖形仍可辨認。
+   - 沒測：SVG 重複 ID 在實機 Safari 的影響。
+- `reading-icons` `ef78c9c6` 和 visual-unify `30f47374`、content 三條（`069f1c72`、`48bc1a38`、`2b637fe7`）、feature 兩條（`a4518f35`、`e3cccf6c`）、audio `d5c23a22` 兩兩試合併沒有衝突；全部一起沒測。
+- 寄信：main 2 封（visual-unify 有新 commit；整合 reading-icons）、review 1 封（補充驗收範圍）。
