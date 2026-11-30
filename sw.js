@@ -1,12 +1,17 @@
-// 離線快取：網頁本體「網路優先、失敗用快取」，音檔「快取優先」（iOS 需要支援 Range 請求，所以自己切片回應）
+// 離線快取：網頁本體「網路優先；失敗或超過 3 秒沒回應就先用快取」，音檔「快取優先」（iOS 需要支援 Range 請求，所以自己切片回應）
 const SHELL = "shell-v1", AUDIO = "audio-v1";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+// "./" 和 "index.html" 是同一個檔，只列 "./"，免得第一次安裝時把整個網頁多下載一次（index.html 的請求也存取 "./" 那一份）
+const ROOT_URL = new URL("./", location).href, INDEX_URL = new URL("index.html", location).href;
+const CORE = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== AUDIO).map(k => caches.delete(k))))
+    // 舊版 sw.js 會另外存一份 "index.html"，升級後它不再更新，刪掉以免離線時拿到舊版
+    .then(() => caches.open(SHELL)).then(c => c.delete(INDEX_URL))
+    .then(() => self.clients.claim()));
 });
 
 async function rangeResponse(full, rangeHdr){
@@ -36,17 +41,23 @@ async function audioFetch(req){
   return rangeResponse(hit, req.headers.get("range"));
 }
 
-async function networkFirst(req){
-  const cache = await caches.open(SHELL);
-  try{
-    const net = await fetch(req);
-    if(net.ok || net.type === "opaque") cache.put(req, net.clone()).catch(() => {});
-    return net;
-  }catch(err){
-    const hit = await cache.match(req, {ignoreSearch: req.mode !== "navigate" ? false : true}) || (req.mode === "navigate" ? await cache.match("index.html") || await cache.match("./") : null);
-    if(hit) return hit;
-    throw err;
-  }
+// 網路很慢（有訊號但傳不動）時不要一直轉圈：有快取的話最多等 NET_WAIT，之後先用快取；網路回應到了仍會存起來，下次開就是新版
+const NET_WAIT = 3000;
+async function networkFirst(e){
+  const req = e.request, cache = await caches.open(SHELL);
+  const good = r => r.ok || r.type === "opaque";
+  // "index.html" 和 "./" 是同一個檔，一律存在 "./" 底下，只留一份，才不會有一份停在舊版
+  const key = req.url.split(/[?#]/)[0] === INDEX_URL ? ROOT_URL : req;
+  const net = fetch(req);
+  e.waitUntil(net.then(r => good(r) ? cache.put(key, r.clone()) : null).catch(() => {}));
+  const hit = await cache.match(key, {ignoreSearch: req.mode === "navigate" || key === ROOT_URL}) ||
+    (req.mode === "navigate" ? await cache.match(ROOT_URL) : null);
+  if(!hit) return net;
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(hit), NET_WAIT);
+    const done = r => { clearTimeout(timer); resolve(r); };
+    net.then(r => done(good(r) ? r : hit), () => done(hit));
+  });
 }
 
 self.addEventListener("fetch", e => {
@@ -54,5 +65,5 @@ self.addEventListener("fetch", e => {
   if(req.method !== "GET") return;
   const u = new URL(req.url);
   if(u.origin === location.origin && /\.mp3$/i.test(u.pathname)){ e.respondWith(audioFetch(req)); return; }
-  if(u.origin === location.origin || /(^|\.)(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(networkFirst(req));
+  if(u.origin === location.origin || /(^|\.)(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(networkFirst(e));
 });
