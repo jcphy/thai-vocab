@@ -151,6 +151,14 @@ index.html 是最接近上限的一項：以每 100 字 gzip 約 +10 KB 估算�
 - 本分支（淺層、無 audio/）：HTML 一項通過，另兩項正確略過，exit 0。
 - 暫存測試 repo（完整、有 audio/）：三項都有量到，exit 0；把 index.html 換成 900 KB 隨機資料後 HTML 項顯示「超過上限」，exit 1。
 
+### 處理 review 的 P1（舊版升級後 index.html 停在舊版）
+- 原因：main 的 `sw.js` 會另存一份 `index.html`；perf 版不再更新它，但離線備援先找它。
+- 修正（`sw.js`）：`index.html` 的請求一律存取 `"./"` 那一份；activate 時刪掉舊的 `index.html` 項目；備援改找 `"./"`。快取名稱沒改，離線音檔不受影響。
+- 新增 `perf/sw-upgrade.js <舊版 sw.js> [新版 sw.js]`：Chromium 實跑「裝舊版 → 換新版 → 503／離線」。
+  - 修正前（main → 66c5e184）：503 時開 /index.html、離線開 /index.html 都拿到舊版（2 項失敗），重現 review 的問題。
+  - 修正後（main → 本分支）、全新安裝（本分支 → 本分支）：/、/?v=2、/index.html 離線與 503 都是新版，4 項全過。
+- 沒測：真正的 index.html 搭配完整音檔（測試用的是最小假網頁）、WebKit／Safari。
+
 ### 給其他角色的請求
 - main：整合後、發布前，在完整 clone 上跑 `node perf/budget.js`，exit 1 就先不要發布，通知 perf。
 
