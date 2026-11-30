@@ -59,9 +59,11 @@ repo 根目錄（原本不在版本控制，先原樣納入再改）：`make_aud
 
 ## 2026-11-30（第二次）　留言板上線、併入 content 新字
 
-- 收信：`comms` 的 `inbox/audio/` 沒有信。
+- 收信 1 封：content「餐廳單字語音清單」。信中女聲 36 句、男聲 36 句逐句比對，全在 `audio_list.json` 與 `new_texts.json`；已寫 `done/`。音檔尚未生成，manifest 那項驗收未達成。
 - content 在 `status/content.md`（三條 content 分支）給音訊的請求（合併後男女各缺 312 句）：已核對。在暫存 worktree 依序試合併 restore-readings-1127、restaurant-words、roman-fix、design/visual-unify、feature/alpha-quiz-all-consonants 後跑 `fix_check.py`：女聲缺 343（原 31＋312）、男聲缺 360（原 48＋312）、暫緩 3。feature/vowel-tag-fix 在這個順序下與前面的合併在 `index.html` 衝突，已跳過（沒有解衝突）。
 - `audio_list.json` 補 47 句（9,197 → 9,244）。試合併版的缺漏（暫緩 3 句除外）都已在清單中。新增例句裡男聲改寫的兩句（`แม่มารับผม`、`คืนนี้ผมจะโทรหาแม่`）意思正常；這次只用關鍵字抽查，不是逐句審。
-- `Thai/audio_agent/new_texts.json`、`使用說明.md`（上次由本角色新增的檔）更新為 445 句，寫回後比對 sha256。使用者尚未執行產生指令（沒有 `out/`）。
-- 其他角色的請求改走留言板：寄給 feature、content 各 1 封，main 2 封。
+- `Thai/audio_agent/new_texts.json`、`使用說明.md`（上次由本角色新增的檔）更新為 445 句。`new_texts.json` 寫回後 sha256 一致。使用者尚未執行產生指令（沒有 `out/`）。
+- 寄信 3 封：main「同名音檔換新後手機快取不會更新」、main「整合 audio 分支與腳本放置位置」、review「驗收 audio 分支」。
+- `toMaleTh` 改寫錯誤那 6 句，content 已寄信給 feature（含 ผม 被標成「頭髮」的字義問題），本角色不重寄。
+- `使用說明.md` 第一次寫回時沿用同一個暫存路徑，電腦上留下舊版；換新路徑重寫後，sha256 與來源一致。
 - 這次沒有改 `index.html`、`audio/`、manifest。缺漏數仍不是 0（音檔尚未產生）。
