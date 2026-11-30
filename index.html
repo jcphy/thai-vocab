@@ -1711,6 +1711,29 @@ body[data-pg="flash"] .toolbar .search, body[data-pg="fav"] .toolbar .search, bo
 :root:root:root .flash-wrap.focus .flash-controls .auto-btn.on::before{ content:"■"; }
 :root:root:root .flash-wrap.focus.rated .flash-controls:not(.flash-nav) button:not(#favFlashBtn){ display:none; }
 </style>
+<style id="featureColors">
+/* 路線與子音類別的「文字顏色」：原本寫在 inline style，改由 class＋變數上色。
+   背景、邊框、SVG 地圖線條仍用 JS 的 COLORS／CLS。深色值寫在這裡（dark_gen.py 只處理第一個 <style>） */
+:root{
+  --ln-sukhumvit-text:#3f7a1c; --ln-silom-text:#00704a; --ln-blue-text:#1e56a0; --ln-arl-text:#d6001c;
+  --ln-sukhumvit-on:#10230a;
+  --cls-m-text:#237040; --cls-h-text:#c0392b; --cls-l-text:#2f5fa8;
+}
+:root[data-theme="dark"]{
+  --ln-sukhumvit-text:#8fd062; --ln-silom-text:#4fc79a; --ln-blue-text:#7fb0f5; --ln-arl-text:#ff7d8a;
+  --cls-m-text:#6cc98a;
+}
+:root:root:root .ln-text-sukhumvit{ color:var(--ln-sukhumvit-text) !important; }
+:root:root:root .ln-text-silom{ color:var(--ln-silom-text) !important; }
+:root:root:root .ln-text-blue{ color:var(--ln-blue-text) !important; }
+:root:root:root .ln-text-arl{ color:var(--ln-arl-text) !important; }
+:root:root:root .ln-badge{ color:#fff !important; }
+:root:root:root .ln-badge.ln-on-sukhumvit{ color:var(--ln-sukhumvit-on) !important; }
+:root:root:root .stn-en{ color:var(--roman) !important; }
+:root:root:root .cls-text-m{ color:var(--cls-m-text) !important; }
+:root:root:root .cls-text-h{ color:var(--cls-h-text) !important; }
+:root:root:root .cls-text-l{ color:var(--cls-l-text) !important; }
+</style>
 <style id="noDoubleTapZoom">
 /* 點兩下不放大；雙指縮放照常。地圖、手寫板原本的 touch-action:none 優先權較高，不受影響 */
 *{ touch-action:manipulation; }
@@ -1877,7 +1900,7 @@ body[data-pg="flash"] #toTop{ display:none !important; }
         <button data-mode="both">英泰並列</button>
       </div>
     </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">點選地圖上的任一車站，即可聆聽發音並查看例句；拖曳平移、滾輪或雙指縮放。此為示意圖，非實際比例。路線： <b style="color:#6cb33f">BTS Sukhumvit</b> · <b style="color:#00704a">BTS Silom</b> · <b style="color:#1e56a0">MRT Blue</b> · <b style="color:#d6001c">Airport Rail Link</b>. 虛線＝步行連通道。其他路線（Purple、Yellow、Pink、Gold…）未顯示。</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">點選地圖上的任一車站，即可聆聽發音並查看例句；拖曳平移、滾輪或雙指縮放。此為示意圖，非實際比例。路線： <b class="ln-text-sukhumvit">BTS Sukhumvit</b> · <b class="ln-text-silom">BTS Silom</b> · <b class="ln-text-blue">MRT Blue</b> · <b class="ln-text-arl">Airport Rail Link</b>. 虛線＝步行連通道。其他路線（Purple、Yellow、Pink、Gold…）未顯示。</div>
     <div id="mapInfo" class="word-card" style="margin-bottom:10px"><div class="eng">請在地圖上點選一個車站。</div></div>
     <div class="tv-map" id="mapScroll">
       <svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
@@ -7074,7 +7097,7 @@ const MAP = (function(){
   }
 
   function lineBadges(n){
-    return n.lines.map(l=>`<span style="display:inline-block;padding:2px 8px;border-radius:10px;background:${COLORS[l]};color:#fff;font-size:12px;margin-right:4px">${LINE_NAMES[l]}</span>`).join("");
+    return n.lines.map(l=>`<span class="ln-badge ln-on-${l}" style="display:inline-block;padding:2px 8px;border-radius:10px;background:${COLORS[l]};font-size:12px;margin-right:4px">${LINE_NAMES[l]}</span>`).join("");
   }
 
   function showInfo(key, silent){
@@ -7084,7 +7107,7 @@ const MAP = (function(){
     const note = NOTES[key] ? `<div class="note" style="margin-top:6px">${NOTES[key]}</div>` : "";
     panel.innerHTML = `
       <div style="font-size:28px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${n.th}</span><button class="map-say" id="mapSayName" aria-label="唸站名" title="唸站名">🔊</button>${n.aliasTh ? `<span style="font-size:20px;color:#7a6a58">/ ${n.aliasTh}</span><button class="map-say" id="mapSayAlias" aria-label="唸 ${n.aliasTh}" title="唸 ${n.aliasTh}">🔊</button>` : ""}</div>
-      <div style="font-size:16px;color:#c0392b;margin:2px 0 6px">${n.en}${n.alias?` / ${n.alias} (${n.aliasTh})`:""}</div>
+      <div class="stn-en" style="font-size:16px;margin:2px 0 6px">${n.en}${n.alias?` / ${n.alias} (${n.aliasTh})`:""}</div>
       <div>${lineBadges(n)}</div>
       ${note}
       <div class="example show" style="margin-top:10px;display:block">
@@ -8739,15 +8762,15 @@ const ALPHA = (function(){
   function toneTable(){
     return `<div class="al-table-wrap"><table class="al-table">
       <tr><th>子音類別</th><th>活音節<br><small>無符號</small></th><th>死音節<br><small>短母音</small></th><th>死音節<br><small>長母音</small></th><th class="al-th-mark">◌่<br><small>ไม้เอก</small></th><th class="al-th-mark">◌้<br><small>ไม้โท</small></th><th class="al-th-mark">◌๊<br><small>ไม้ตรี</small></th><th class="al-th-mark">◌๋<br><small>ไม้จัตวา</small></th></tr>
-      <tr><td style="color:${CLS.m.c}">中類</td><td>平</td><td>低</td><td>低</td><td>低</td><td>降</td><td>高</td><td>升</td></tr>
-      <tr><td style="color:${CLS.h.c}">高類</td><td>升</td><td>低</td><td>低</td><td>低</td><td>降</td><td>–</td><td>–</td></tr>
-      <tr><td style="color:${CLS.l.c}">低類</td><td>平</td><td>高</td><td>降</td><td>降</td><td>高</td><td>–</td><td>–</td></tr>
+      <tr><td class="cls-text-m">中類</td><td>平</td><td>低</td><td>低</td><td>低</td><td>降</td><td>高</td><td>升</td></tr>
+      <tr><td class="cls-text-h">高類</td><td>升</td><td>低</td><td>低</td><td>低</td><td>降</td><td>–</td><td>–</td></tr>
+      <tr><td class="cls-text-l">低類</td><td>平</td><td>高</td><td>降</td><td>降</td><td>高</td><td>–</td><td>–</td></tr>
     </table></div>
     <p class="al-p">泰語有五個聲調：平、低、降、高、升。實際念哪個聲調，要看「子音類別」＋「活音節或死音節」＋「聲調符號」三者一起決定，所以同一個符號在不同類別的子音上會念出不同的聲調。</p>`;
   }
   function rulesHTML(){
     const d = (t, h, open) => `<details class="al-rule"${open ? " open" : ""}><summary>${t}</summary>${h}</details>`;
-    return d("子音分成三類", `<p class="al-p">44 個子音分成<b style="color:${CLS.m.c}">中類（9 個）</b>、<b style="color:${CLS.h.c}">高類（11 個）</b>、<b style="color:${CLS.l.c}">低類（24 個）</b>。類別本身不影響子音怎麼發音，而是用來決定整個音節的聲調。</p>
+    return d("子音分成三類", `<p class="al-p">44 個子音分成<b class="cls-text-m">中類（9 個）</b>、<b class="cls-text-h">高類（11 個）</b>、<b class="cls-text-l">低類（24 個）</b>。類別本身不影響子音怎麼發音，而是用來決定整個音節的聲調。</p>
         <p class="al-p">中類只有 9 個，泰國學生用一句話來記：<b>ไก่ จิก เฎ็ก ฏาย เด็ก ตาย บน ปาก โอ่ง</b>（雞把小孩啄死在水缸口），每個字的開頭子音就是一個中類子音。</p>`, true)
       + d("活音節與死音節", `<p class="al-p"><b>活音節</b>：長母音結尾、或以 ง ม น ย ว（m、n、ng、y、w 類的鼻音、半母音）結尾，例如 มา、กิน。</p><p class="al-p"><b>死音節</b>：短母音結尾、或以 k、p、t 的塞音結尾，例如 จะ、รัก、มาก。死音節念起來短促，聲調規則也不一樣。</p>`)
       + d("尾音只有 8 種", `<p class="al-p">不管字尾寫的是哪個子音，實際只會念成這 8 種之一：</p>
@@ -8785,7 +8808,7 @@ const ALPHA = (function(){
         <div class="al-d-info"><div class="al-d-name">${esc(c[1])}</div><div class="al-d-ro">${esc(c[2])}</div><div class="al-d-mean">「${esc(c[3])}」</div>
         <button class="icon-btn" data-say="${esc(c[1])}">🔊 唸名稱</button></div></div>${navClose()}
       <div class="al-d-rows">
-        <div><span>類別</span><b style="color:${k.c}">${k.zh}</b></div>
+        <div><span>類別</span><b class="cls-text-${c[4]}">${k.zh}</b></div>
         <div><span>開頭音</span><b>${esc(c[5])}</b></div>
         <div><span>結尾音</span><b>${esc(c[6])}</b></div>
       </div>
