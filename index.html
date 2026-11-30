@@ -13412,6 +13412,20 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   :root:root:root #alTabs button{ padding-inline:2px; font-size:12px; letter-spacing:-.02em; }
 }
 
+/* ---- 7. 對比（部分顏色寫在 inline style，只能用屬性選擇器蓋） ---- */
+:root:root:root :is(.rd-tt span, .rd-tt small, .rd-title small, .rd-back){ color:var(--muted) !important; }
+:root:root:root .al-d-mean{ color:color-mix(in srgb, var(--muted) 70%, var(--ink)) !important; }
+:root:root:root .flash-wrap.focus .flash-progress b{ color:#fff !important; }
+:root:root:root b[style*="color:#6cb33f"]{ color:#3f7a1c !important; }
+:root:root:root b[style*="color:#2e8b4a"]{ color:#237040 !important; }
+:root:root:root #mapInfo span[style*="background:#6cb33f"]{ color:#10230a !important; }
+:root:root:root[data-theme="dark"] b[style*="color:#6cb33f"]{ color:#8fd062 !important; }
+:root:root:root[data-theme="dark"] b[style*="color:#2e8b4a"]{ color:#6cc98a !important; }
+:root:root:root[data-theme="dark"] b[style*="color:#00704a"]{ color:#4fc79a !important; }
+:root:root:root[data-theme="dark"] b[style*="color:#1e56a0"]{ color:#7fb0f5 !important; }
+:root:root:root[data-theme="dark"] b[style*="color:#d6001c"]{ color:#ff7d8a !important; }
+:root:root:root #mapInfo div[style*="color:#c0392b"]{ color:var(--roman) !important; }
+
 </style>
 </body>
 </html>
