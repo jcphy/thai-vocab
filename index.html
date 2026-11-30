@@ -1721,7 +1721,7 @@ body[data-pg="flash"] .toolbar .search, body[data-pg="fav"] .toolbar .search, bo
 }
 :root[data-theme="dark"]{
   --ln-sukhumvit-text:#8fd062; --ln-silom-text:#4fc79a; --ln-blue-text:#7fb0f5; --ln-arl-text:#ff7d8a;
-  --cls-m-text:#6cc98a;
+  --cls-m-text:#6cc98a; --cls-h-text:#ff8a7a; --cls-l-text:#8fb5f0;
 }
 :root:root:root .ln-text-sukhumvit{ color:var(--ln-sukhumvit-text) !important; }
 :root:root:root .ln-text-silom{ color:var(--ln-silom-text) !important; }
@@ -13448,6 +13448,10 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
 :root:root:root :is(.rd-tt span, .rd-tt small, .rd-title small, .rd-back){ color:var(--muted) !important; }
 :root:root:root .al-d-mean{ color:color-mix(in srgb, var(--muted) 70%, var(--ink)) !important; }
 :root:root:root .flash-wrap.focus .flash-progress b{ color:#fff !important; }
+
+/* 聲調頁的類別示範標籤用 --cc 上色：淺色底略加深、深色底混一點白，13px 字才看得清楚 */
+:root:root:root .al-demo-t{ color:color-mix(in srgb, var(--cc) 85%, #000); }
+:root:root:root[data-theme="dark"] .al-demo-t{ color:color-mix(in srgb, var(--cc) 55%, #fff); }
 
 /* 深色模式：還沒收藏的愛心原本是「白底＋深框」，在深色底上看起來像實心（已收藏） */
 :root:root:root[data-theme="dark"] :is(.fav-btn,#favFlashBtn) svg path[fill="#fff"][stroke="#3b2f2a"]{ fill:transparent !important; stroke:#ede6dd !important; }
