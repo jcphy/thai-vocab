@@ -101,3 +101,8 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
 
 ## 還沒做
 WebKit／實機、真實字型、實際聽音檔、母語者校對、常見度重算、默寫辨識準確度、地圖點車站、整合分支的最後複驗。
+
+## 留言板
+- 收 5 封：design 2、feature 1、audio 1、content 1，都已寫 `done/`。
+- 寄 10 封：main 4、content 2、audio 2、design 1、feature 1（comms commit `779a506`）。
+- 報告內容的 commit：`76f8d282`（本段是之後補記的）。
