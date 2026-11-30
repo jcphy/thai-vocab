@@ -1,8 +1,92 @@
 # review（審核）交接 — 2026-11-30
 
+分支：`agent/review/2026-11-30`（基準 `origin/main` 762406ba）。只新增、更新本檔，沒有改 `index.html`、資料、音檔。
+**以「第二輪」為準。** 第一輪留在最後當紀錄，它的判定與整合條件已被第二輪取代。
+
+## 第二輪總結：有條件通過
+
+14 個尚未合併的分支依下表頂端試合併（暫存副本，沒有推出去）：4 段 `<script>` 與 `sw.js` 語法 0 錯誤，重跑 `dark_gen.py` 結果相同，沒有看到頁面錯誤。
+
+整合與發布前的條件：
+1. 唯一衝突仍是 `aqItems()`，解法同第一輪第 2 節（負責：main）。
+2. 缺 `ขอไข่ดาวไม่สุกมาก` 的男女聲音檔，要使用者再跑一次生成（audio 準備指令）。
+3. 請使用者用實體 iPhone 看字卡頁、開場、發音、離線開啟（本次沒有 WebKit、實機）。
+4. main 整合出分支後，再叫 review 驗整合分支。
+
+| 分支（頂端） | 判定 | 備註 |
+|---|---|---|
+| content/roman-unify `54acbf81`（含下面 4 支的程式） | 通過（附建議 N1） | |
+| content/restore-readings-1127 `24f8f443`、restaurant-words `cc2b4c62`、roman-fix `8b69e9b2`、fix-phom-meaning `28a60104` | 通過 | C1 已修，原本的條件解除 |
+| feature/male-keep-original `d5119010` | 通過 | |
+| feature/inline-colors `d0f187b6` | 通過 | |
+| feature/alpha-quiz-all-consonants `c7c45c7c`、vowel-tag-fix `e8f22ed5` | 通過 | 上次之後只改交接檔 |
+| design/drop-style-selectors `c7b4ce53` | 通過 | |
+| design/visual-unify `6d123f1d` | 有條件通過 | D1 已修；實機未驗 |
+| design/reading-icons `ef78c9c6` | 通過 | 上次之後沒有變 |
+| audio/missing-and-bad `960f520d` | 通過（腳本與檔案） | 沒有人試聽；缺 1 句男女聲 |
+| perf/load-and-capacity `66c5e184`（程式同 `63e22b34`） | **有條件通過** | Safari／WebKit 未驗（perf 指定要驗的部分）；建議 P1 |
+
+各分支沒有改寫歷史。金鑰樣式（字首加後續 30 字元以上）在各分支搜尋 0 筆，含新的 audio、perf commit。
+
+### content
+- C1：`READ_EX["ไข่ดาว"]` 現為 `ขอไข่ดาวไม่สุกมาก`／`khɔ̌ɔ khài-daao mâi sùk mâak`／「荷包蛋請不要煎太熟。」✓
+- C2 `เดิน` 改 `dəən` ✓；C3 兩個詞拼法統一 ✓；C4 `พี่ คะ` 改「大哥／大姐～」 ✓；C5 `กรอบ`、`หอม` 常見度 1→2（content 的判斷，我沒有重算）；`ผม` 詞義改「我（男性自稱）」 ✓。
+- 拼音統一 `ec5bdf41`：逐詞比對 102 處（30 種詞對、94 行），我讀到的轉換正確。我不是母語者，沒有試聽。
+
+### feature
+- 男聲保留原文：6 句（manners 第 4 句；language 第 27、28、29、31、37 句）男聲的文字與女聲相同，播放 `audio/m/<原句 md5>.mp3` 且檔案存在；抽查 motosai2 其他句子照常轉換。比對方式是整句完全相同，content 之後改到這些句子會失效。
+- 顏色改 class：沒有殘留的 `[style*=color]` 選擇器（只剩不相關的 `.search[style*="hidden"]`）與行內類別色。量到的對比：淺色 4.7–7.26、深色最低 5.42。地圖點車站（上輪沒測）8 種路線組合淺深色已測。
+
+### design
+- D1 已修：320×568 開始鈕不固定、四個題型第一眼可見；390×664、375×600 固定，375×599 不固定。
+
+### audio
+- 相對 main：新增 888 個 mp3；只刪除指定的 6 個（`b03bb40c172e`、`743f28beaa6e`、`378e2a93a0a7`，`audio/` 與 `audio/m/`）；沒有修改既有 mp3。audio 信中說刪除是使用者指示，我無法查證。
+- 888 個新檔：解碼失敗 0、沒有最大音量低於 -20dB 的檔、沒有多段長靜音、男女聲檔名一致、沒有男女聲內容完全相同的檔。**沒有人試聽。**
+- 最終試合併版 `fix_check.py`：兩邊 manifest／mp3 各 9240、audio_list 9241；指到不存在的檔、md5 不符、沒登記、過小皆 0；女聲 7672 句、男聲 7679 句可唸；男女各缺 1（`ขอไข่ดาวไม่สุกมาก`）；暫緩 0；exit 1（預期）。
+- 只併 audio（main＋audio）：女聲缺漏 0；男聲缺 3、另暫緩 3，缺的是 male-keep-original 的原句，符合 audio 說明。
+- A1 備份在暫存副本實測；A2 保護實測（`--list fix_check_hold.json --out .` 被拒絕）；A3 讀程式確認。沒有呼叫真的 Google API。
+- `fix_check_hold.json`（3 筆）在 male-keep-original 併入後已過時，請 audio 清掉。
+- audio 交接檔回報、我沒有驗證：`แกร็บ` 偏短、`สบายๆ` 唸兩次、男聲 `ค่าส่ง`／`เสื้อกั๊ก` 有停頓。壞檔挑選頁 `Thai/audio_agent/fix_work/pick.html` 尚未套用；同名換檔的快取問題要在換壞檔前解決。
+
+### perf
+- `sw.js`（localhost，main → 試合併版）：舊版升級後第一次重新整理就是新版（1371 字、manifest 9240）；`audio-v1` 快取保留；全部回 503 時，`/` 與 `?v=` 用快取的新版；回應全部延遲 10 秒時 6.8 秒可用；關掉伺服器可開新版；新訪客開一次後可離線。
+- 例外：只有 `index.html` 回 503 時拿到**舊版**（同 P1 的舊快取項目）。
+- 開場：男、女聲從首次繪製到淡出 800–827ms；先抓自己聲音的 manifest；另一份延遲 8 秒也正常。進站後點 `กิน` 抓自己聲音資料夾的檔，女聲模式的 ครับ 句抓 `audio/m/`，檔案都存在。**播放用假的取代，沒有聽到聲音。**
+- 離線面板（localhost）：「下載女聲全部音檔（約 79MB）」「下載女聲＋男聲（約 159MB）」，與實際 mp3 總量（約 159 MiB）相符。
+- 沒有重量 perf 的載入時間。perf 回報整合版首次切頁較慢，我沒有驗證。
+
+### 回歸
+- 環境：Playwright＋Chromium，iPhone 13（390×664）與指定尺寸。擋掉外部連線（沒有 Sarabun）、一般頁面測試擋 service worker、音訊用假的。沒有 WebKit（安裝時下載失敗）、實機、試聽。
+- 最終試合併版（audio `960f520d`、perf `63e22b34`）：語法、`dark_gen.py`、13 頁淺深色 390（無水平溢出，console 只有被擋的 Google Fonts）、`fix_check.py`、`sw.js` 升級與離線、開場、離線面板。13 頁淺色 320 是在換這兩個頂端前跑的。
+- 換這兩個頂端**之前**的試合併版跑過、之後沒重跑：字卡全螢幕與自動播放、4 篇新短文、搜尋、10 題測驗、主題切換、字母面板與各範圍 × 題型、拼寫與聽寫鍵盤、描寫重描提示、字卡按鈕重疊（都是 0；390×600、320×568 第一眼按鈕有 38px／92px 在導覽列下方，捲動後可按）、點擊區遮字（0）。沒有發現問題。
+
+### 未解決的建議（不擋整合）
+
+| 編號 | 負責 | 位置 | 問題與建議 | 重現 |
+|---|---|---|---|---|
+| N1 | content | roman-unify `index.html`：VOCAB `ดื่ม` L3105–3106；例句 L3206、L3537、L3658；`dùum` 另出現在短文詞（L9918 起）；`คึกคัก` L10125、`เชื่อม` L10142、`เลือกตั้ง` L10577、`เชื่อ` | 泰文有 ◌ึ／◌ื，拼音沒寫 `ʉ`（`dùum`、`phûuan`、`yuum`、`khúk-khák`、`chûam`、`chûa`、`lûak-dtâng`）。main 原本就有，這次統一沒改完。main 52 筆、試合併版 9 筆；掃法只抓整筆完全沒有 `ʉ` 的，實際可能更多；`ə` 沒掃 | 搜尋 `dùum`（10 處） |
+| P1（低） | perf | `sw.js` L4 `CORE`、L47–48 `networkFirst` | `CORE` 拿掉 `index.html` 後，從舊版升級的人快取裡 `/index.html` 停在舊版。離線開 `/`、`?v=2` 是新版，開 `index.html` 是舊版。主畫面 App 的 `start_url` 是 `./`，不受影響。建議 activate 時刪掉該項目，或備援先找 `./` | 先裝 main 的 SW，換成新版重新整理，停掉伺服器開 `/index.html` |
+
+## 發布前要使用者決定
+1. `dark_gen.py`、`status/`、音訊腳本、`audio_list.json`、`perf/` 併進 main 後會隨網站公開，要不要排除。
+2. 缺的 1 句：先跑生成補齊再發布（建議，男女各一檔），還是先上線。
+3. perf 的弱網路做法：等 3 秒後先用快取，那一次可能看到舊版。perf 請使用者決定。
+4. 要有人試聽新音檔（含上面 audio 回報的幾個）；壞檔替換要先同意，而且先解決快取問題。
+5. 實體 iPhone 檢查。
+6. `comms` 的 `MAIN.md` 有使用者名字與電腦路徑；repo 公開設定我沒有查到。
+
+## 第二輪留言板
+- 收 7 封（content 1、feature 1、design 1、audio 2、perf 2），都寫 `done/`。
+- 寄 7 封：main 2、content、feature、design、audio、perf 各 1。
+
+---
+
+## 第一輪紀錄（已由第二輪取代）
+
 分支：`agent/review/2026-11-30`（基準 `origin/main` 762406ba）。只新增本檔，沒有改 `index.html`、資料、音檔。
 
-## 總結：有條件通過
+### 總結：有條件通過
 
 審了 9 個尚未合併的分支。9 個依序試合併（暫存副本，沒有推出去）後：4 段 `<script>` 語法 0 錯誤，重跑 `dark_gen.py` 結果逐位元組相同，走過的頁面沒有頁面錯誤。
 整合前的條件：
@@ -23,11 +107,11 @@
 
 feature 兩封信寫的 commit（ab6b5eb0、f17d2abe）與目前頂端不同；兩分支的 `index.html` 以上表頂端驗收。先前審過的 commit 都還在歷史裡，沒有被改寫。
 
-## 1. 範圍
+### 1. 範圍
 - 各分支只動到自己的領地。feature 只改字母測驗模組；content 只改 `VOCAB`、`FREQ`、`READINGS`、`READ_EX` 與交接檔；visual-unify 只加 `<style id="designPolish">`、`dark_gen.py`、交接檔；reading-icons 只加 4 行 `U.rd_*` 圖示；audio 只加腳本、`audio_list.json`、清單 CSV/JSON、交接檔，沒有動 `index.html`、`audio/`、manifest。
 - 用金鑰字首加後續 30 字元以上的樣式搜尋 audio 分支的 commit 差異（含全部檔案）：0 筆。其他分支搜尋字首：0 筆。非 `index.html` 的新增行沒有搜到 `/Users/`、姓名、email。
 
-## 2. 衝突
+### 2. 衝突
 唯一衝突：`feature/vowel-tag-fix` × `feature/alpha-quiz-all-consonants`，位置 `index.html` 的 `aqItems()`。解法（負責：main）：
 ```js
 if(AQ.cat === "v") return VOWELS.map(v => ({g:v[0], say:v[1], snd:v[2], key:v[2], tag:{s:"短母音", l:"長母音", "-":"特殊母音"}[v[3]]}));
@@ -36,7 +120,7 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
 ```
 三個 content 分支的 `status/content.md` 內容相同。其他分支之間沒有衝突。
 
-## 3. 正確性
+### 3. 正確性
 資料（試合併版）：`VOCAB` 1341→1371、`READINGS` 66→70（初 25／中 30／進 15）、`READ_EX` 296→466。
 - 30 個新字：沒有重複、欄位齊全、例句含該字、都有 `FREQ`（1 級 7、2 級 10、3 級 13）；舊的 `FREQ` 沒變。
 - 短文 id、標題沒有重複，詞的格式沒有錯。
@@ -45,7 +129,7 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
 - 特殊母音：正好 ฤ ฤๅ ฦ ฦๅ เ◌า ใ◌ ไ◌ ◌ำ 標「特殊母音」，另 12 長、12 短。
 - 子音範圍：42 個、沒有 ฃ ฅ、標籤只寫「子音」、四個選項不重複。
 
-### 問題清單
+#### 問題清單
 行號是各分支自己的 `index.html`。
 
 | 編號 | 負責 | 位置 | 問題與建議 | 重現 |
@@ -62,7 +146,7 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
 
 不是這批分支造成的舊問題：audio 回報 main 裡 `toMaleTh` 改壞 6 句（L10335、L10847–10849、L10851、L10857），以及 L10851 的 `ผม` 標成「頭髮」。我確認這些行存在、L10851 的詞義標記如其所述；男聲改寫後的畫面沒有逐句重現。content 已寄信給 feature。
 
-## 4. 回歸測試
+### 4. 回歸測試
 **環境**：Playwright（Python）＋Chromium，iPhone 13 設定（390×664），另有指定的其他尺寸。擋掉 service worker 和所有外部連線（**沒有載到 Sarabun 字型**），音訊播放用假的取代。**沒有 WebKit、沒有實體 iPhone、沒有真的聽聲音。**
 
 - 語法：各測試版 4 段 script，0 錯誤。
@@ -78,18 +162,18 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
 - 截圖看到的：深色字卡的未收藏愛心是空心框（舊版看起來像實心，已修好）；字母測驗五顆範圍鈕在 320 淺／深、390 深色截圖為一行；量測 320／360／390 淺深色與 374、375 淺色都同一列，320 時每顆 47×44，可點、文字沒被切；4 個新圖示在中級清單與內文標題顯示正常（清單與內文各看了部分尺寸的截圖，4 個 × 6 組合都用程式確認有 SVG）。
 - 地圖點車站沒有實測（只有看畫面）。
 
-## audio 檢查
+### audio 檢查
 - 全部 `.py` 可編譯。`fix_check.py`（先讀過程式，確認只讀、擋外部連線）在最終試合併版跑出：女聲缺 343、男聲缺 360（另暫緩 3）、清單缺音檔 445，結束代碼 1。和 audio 回報一致，屬預期。缺的句子（暫緩除外）全部都在 `audio_list.json`。
 - 現有 manifest 與檔案：各 8,799 筆，指不到檔、md5 檔名不符、沒登記的 mp3、小於 500 bytes 都是 0。
 - `audio_list.json`：9,149→9,197→9,244，沒有重複，沒有刪掉原本項目。`fix_bad_list.csv` 31 筆（confirmed 21、suspect 10）。
 - `--list` 沒給 `--out` 會拒絕執行（讀程式確認）。沒有呼叫 Google API；audio 的假 API 預演我沒有重做；壞檔是否真的壞掉我沒有聽。
 
-## 發布前要使用者決定
+### 發布前要使用者決定
 1. `dark_gen.py`、`status/*.md`、音訊腳本、`audio_list.json` 併進 main 後會隨網站公開，要不要排除或搬位置。
 2. 新短文與 30 個新字還沒有音檔：要等音檔，還是先上線。
 3. `comms` 分支和網站同一個 repo；`MAIN.md` 裡有使用者的名字和電腦資料夾路徑。repo 的公開設定我沒有查到；如果是公開的，這些內容看得到。
 
-## 給其他角色的請求（已寄到留言板）
+### 給其他角色的請求（已寄到留言板）
 - content：修 C1，考慮 C2–C5。
 - design：驗收結果與 D1。
 - feature：驗收結果。
@@ -99,10 +183,10 @@ return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c
   - `sw.js` 音檔是快取優先，同名換掉壞檔後手機會繼續播舊的（audio 已寄信）。
   - `agent.md` 有舊規則（review 寫 status.md、用 err.js 等），和目前指示不一致，建議更新。
 
-## 還沒做
+### 還沒做
 WebKit／實機、真實字型、實際聽音檔、母語者校對、常見度重算、默寫辨識準確度、地圖點車站、整合分支的最後複驗。
 
-## 留言板
+### 留言板
 - 收 5 封：design 2、feature 1、audio 1、content 1，都已寫 `done/`。
 - 寄 10 封：main 4、content 2、audio 2、design 1、feature 1（comms commit `779a506`）。
 - 報告內容的 commit：`76f8d282`（本段是之後補記的）。
