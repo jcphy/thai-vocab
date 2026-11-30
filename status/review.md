@@ -1,7 +1,35 @@
 # review（審核）交接 — 2026-11-30
 
 分支：`agent/review/2026-11-30`（基準 `origin/main` 762406ba）。只新增、更新本檔，沒有改 `index.html`、資料、音檔。
-**以「第二輪」為準。** 第一輪留在最後當紀錄，它的判定與整合條件已被第二輪取代。
+**以「第三輪（整合分支複驗）」為準。** 第一、二輪留在後面當紀錄。
+
+## 第三輪：整合分支 release/20261130（2bd500f4）複驗 — 通過（附 1 個非阻擋建議）
+
+日期：2026-11-30。審的是 main 推出的整合分支，基準 `origin/main` 762406ba。
+
+**範圍**
+- 14 支 agent 分支的最新頂端都已併入（逐一用 `merge-base --is-ancestor` 確認），包含 perf `51570833`。
+- 與 main 相比，網站內容只動了 `index.html`、`sw.js`、兩份 `audio/*manifest.js`，以及新音檔。最後一個 commit 刪掉的開發檔（`status/`、`perf/`、`dark_gen.py`、`make_audio.py`、`fix_*.py`、`try_items.py`、`audio_list.json`、`fix_bad_list.csv`、`fix_check_hold.json`）本來就不在 main。`index.html` 和 `sw.js` 都沒有引用這些被刪的檔案，只有 CSS 註解提到 dark_gen。
+- 留下的網站檔有 `index.html`、`sw.js`、`manifest.webmanifest`、3 個 icon、`.nojekyll`、`README.md`、`audio/`、`ocr/`，執行時需要的檔案都在。
+- `comms/MAIN.md` 已不含使用者姓名與電腦路徑。
+
+**正確性**
+- `aqItems()`：母音用 vowel-tag-fix 版，子音用 all-consonants 版（`all`、`return CONSONANTS`），與指定解法相同。
+- 例句已改成 `ขอไข่ดาวไม่สุกมาก`／「荷包蛋請不要煎太熟。」，拼音 `khɔ̌ɔ khài-daao mâi sùk mâak`。這句還沒有音檔，使用者已決定先上線。
+- 兩份 manifest 各有 9240 筆，對應的 mp3 全部存在，也沒有多出來的孤兒檔。
+- index.html 新增的行沒有簡體字。唯一符合的「里」出自「公里」，是正體用法。
+
+**回歸**
+- `perf/syntax.js`：4 段 script 加 sw.js，0 錯誤。
+- perf P1 複驗：`node perf/sw-upgrade.js <main 的 sw.js> <release 的 sw.js>`，4 項全部通過，index.html 回 503 時與離線開 `/`、`/?v=2`、`/index.html` 都是新版。**P1 解除。**
+- Playwright（Chromium）分別在 iPhone 13 淺色、iPhone 13 深色、320×568 三種情境，逐一打開 12 個分頁：單字、字卡、句型、字母、路線圖、旅遊、地區、短文、文化、測驗、收藏、設定。沒有頁面錯誤或 console 錯誤（Google Fonts 已擋掉），也沒有橫向溢出。看過的截圖包括首頁今日複習、字卡（還不熟／記得了）、短文初級列表、測驗範圍、深色的字母與單字表、320 寬的字母與設定。導覽列沒有蓋住內容。
+
+**建議（不擋發布，負責：perf）**
+- P2：sw.js 的離線快取沒處理網址參數。重現步驟：先用帶參數的網址開一次（例如分享連結常見的 `/?utm=line`），網站更新後從 `/` 開過新版，然後離線開 `/`、`/index.html` 或 `/?x`，拿到的都是帶參數那次存下的**舊版**。原因：`networkFirst` 會把帶參數的導覽請求另外存一份，用 `ignoreSearch` 比對時先找到這份較早存的舊版。**main 現行版也有同樣問題，不是這次造成的。** 建議修法：同源的導覽請求，存和取都用去掉參數的網址（根目錄與 index.html 一律存成 `./`）。重現腳本附在 comms 寄給 perf 的信裡。
+
+**限制**：沒有測 WebKit 和實機，也沒有試聽音檔。發布前請使用者用 iPhone 看字卡頁、開場、發音和離線開啟。
+
+**結論**：通過，可以等使用者說「推上去」。
 
 ## 第二輪總結：有條件通過
 
