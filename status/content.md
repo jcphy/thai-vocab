@@ -23,7 +23,7 @@
   同一公告（見 https://www.tcc.or.th/05112568_rental-place_news/ ）也限制適用業者的水電費不得超過公定費率；短文「有些地方電費比一般貴」只是描述現象。兩者都沒有查官方公告原文。
 
 ## 常見度分級
-repo 與本機 Thai 資料夾都沒找到 `apply_freq.py`（沒找遍 Backup 以外的其他位置）。改用 PyThaiNLP 的 TNC 詞頻，依程式註解的門檻（≤1500＝1、≤6000＝2、其餘＝3）。拿現有分級驗證：1,228／1,336 一致；不一致的 108 筆都是本方法給 3、現有給 1 或 2，所以新字的 3 級可能有些偏保守。
+repo 目前版本與本機 Thai 資料夾（audio/ 以外，含 Backup）都沒找到 `apply_freq.py`。改用 PyThaiNLP 的 TNC 詞頻，依程式註解的門檻（≤1500＝1、≤6000＝2、其餘＝3）。拿現有分級驗證：1,228／1,336 一致；不一致的 108 筆都是本方法給 3、現有給 1 或 2，所以新字的 3 級可能有些偏保守。
 
 ## 測試結果
 - 語法檢查：用自寫腳本逐段 `new Function`（repo 沒有 err.js），三分支試合併後 4 段 script、0 錯誤。短文與單字分支各自 commit 前後也有跑。
@@ -42,7 +42,7 @@ repo 與本機 Thai 資料夾都沒找到 `apply_freq.py`（沒找遍 Backup 以
 多數資料用 ʉ、ə；下列音節仍是舊寫法。建議對照：
 bùea→bʉ̀a、chûue→chʉ̂ʉ、dooen→dəən、dtɤ̂ə→dtə̂ə、gleua→glʉa、khrûeang→khrʉ̂ang、khuue→khʉʉ、luem→lʉʉm、lǔueang→lʉ̌ang、néua→nʉ́a、nùeng→nʉ̀ng、ruea→rʉa、súue→sʉ́ʉ、sûea→sʉ̂a、sǔue→sʉ̌ʉ、thǔeng→thʉ̌ng、thɤɤm→thəəm、mɔɔ-tɤɤ-sai→mɔɔ-dtəə-sai、yeun→yʉʉn、yɤ́→yə́
 新單字例句用的是右邊寫法（例如 nʉ́a），在舊字改完前會和單字卡 เนื้อ（néua）不同。
-以下是 origin/main＋roman-fix 以外的原始統計（含受影響單字與各處次數）：
+以下以 roman-fix 分支的資料統計（含受影響單字與各處次數）：
 ```
 單字本身 16
   เดิน dooen 走路
