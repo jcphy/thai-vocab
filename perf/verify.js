@@ -85,7 +85,8 @@ const gone = p => p.waitForFunction(() => document.readyState !== "loading" && w
     await z.p.evaluate(() => { document.getElementById("flashClose").click(); document.getElementById("quizBtn").click(); }); await z.p.waitForTimeout(600);
     await z.p.locator("#qzStart").click(); await z.p.waitForTimeout(700);
     if(await z.p.locator("#qzOpts .qz-opt").count()) await z.p.locator("#qzOpts .qz-opt").first().click(); else await z.p.locator("#qzSkip").click();
-    await z.p.waitForTimeout(800); check(await z.p.locator("#qzFb .qz-fb").count() > 0 || await z.p.locator("#qzOpts .qz-opt.ok").count() > 0, tag + "：測驗能作答（預設限時模式，答完自動換題）"); await z.p.screenshot({path:`${SHOT}/${tag}-4-quiz.png`});
+    await z.p.waitForTimeout(350); check(   // 限時模式答對 0.7 秒後就換題，要在那之前檢查
+      await z.p.locator("#qzFb .qz-fb").count() > 0 || await z.p.locator("#qzOpts .qz-opt.ok").count() > 0, tag + "：測驗能作答（預設限時模式，答完自動換題）"); await z.p.screenshot({path:`${SHOT}/${tag}-4-quiz.png`});
     await z.ctx.close();
   }
   check(errors.length === 0, "頁面沒有 JavaScript 錯誤", errors.join("; "));
