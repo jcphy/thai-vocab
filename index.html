@@ -1986,7 +1986,7 @@ body[data-pg="flash"] #toTop{ display:none !important; }
       <div id="offMsg"></div>
       <div id="offBar"><i></i></div>
       <button class="pri" id="offDlCur" type="button"></button>
-      <button id="offDlAll" type="button">下載女聲＋男聲（約 150MB）</button>
+      <button id="offDlAll" type="button">下載女聲＋男聲</button>
       <button id="offClear" type="button">清除離線音檔</button>
       <div style="color:var(--muted);font-size:12px;margin-top:8px">建議在 Wi-Fi 下載，並用「分享 → 加入主畫面」開啟，離線時比較不會被 iOS 清掉。沒下載過的音檔，離線時不會有聲音。</div>
     </div>
@@ -8458,6 +8458,7 @@ const SETPG = (function(){
     if(!busy){
       msg.textContent = "已存到手機：女聲 "+st.f.n+"/"+st.f.t+"，男聲 "+st.m.n+"/"+st.m.t+"。網頁本身第一次連線後就會自動存起來。";
       bCur.textContent = "下載"+NAME[VOICE]+"全部音檔（約 "+Math.round(cur.t*0.0086)+"MB）";
+      bAll.textContent = "下載女聲＋男聲（約 "+Math.round((st.f.t+st.m.t)*0.0086)+"MB）";   // 依清單筆數算，加字加音檔不用再改文字
       bCur.disabled=bAll.disabled=bClr.disabled=false;
     }
     return st;
