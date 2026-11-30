@@ -2,10 +2,11 @@
 
 日期：2026-11-30（Asia/Taipei）。基準：origin/main `762406ba`。這份檔在三個 content 分支上內容完全相同。
 
-## ⚠️ 尚未推上 GitHub
-- 分支 1 的 `git push` 回 403（repo 不在本次工作階段的授權來源）。接著申請推送權限，被系統的權限檢查拒絕。沒有改用其他方式推送。
-- 三個分支以 git bundle 交付（`content-branches.bundle`）。取回方式（在乾淨的 clone 裡）：
-  `git fetch <路徑>/content-branches.bundle 'refs/heads/agent/content/*:refs/heads/agent/content/*'`
+## 推送狀態與流程
+- 使用者於 2026-11-30 同意推 content 自己的分支，三個分支已推到 GitHub。沒有推 main、沒有部署。
+- 流程：review 直接看分支 → 最後由 main 對話合併。
+- 先前交付的 `content-branches.bundle` 已不需要，以 GitHub 上的分支為準。
+- 審核看法：每個分支各自對 origin/main 看 diff，例如 `git diff origin/main...origin/agent/content/restaurant-words -- index.html`。
 
 ## 分支與最後一個內容 commit（其後只有本交接檔的 commit）
 | 分支 | commit | 做了什麼 | index.html 增加（原始／gzip -9） |
@@ -95,7 +96,6 @@ yɤ́ {'單字例句': 2}
 - **發布**：整合三分支。README 的篇數（repo 版寫 66）合併後應為 70，單字數 1,341→1,371；README 不在 content 領地。請找回或重建 `apply_freq.py`。
 
 ## 還沒做
-- 推上 GitHub。
 - 不一致拼音（等使用者確認）。
 - 母語者／審核驗收；實機測試。
 
