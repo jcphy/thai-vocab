@@ -49,3 +49,14 @@
   - `agent.md` 附錄 H.1／H.5 可補上 `designPolish` 和 `dark_gen.py` 的位置。
 - **功能開發**：有些顏色寫死在 inline style（路線圖圖例與站名 `#6cb33f`、`#00704a`、`#1e56a0`、`#d6001c`、`#c0392b`，中類 `#2e8b4a`）。我暫時用 `[style*="…"]` 選擇器蓋掉，字串一改就失效；有空請改成 class 或 CSS 變數。
 - **審核**：請用實機驗收亮／暗色，特別是字卡頁、短文意思卡、聲音切換和句子喇叭好不好點。
+
+## 2026-11-30 11:30（啟用留言板 comms）
+
+- 收信：`sh pending.sh design` 待處理 0 封。
+- 寄信：main 2 封（整合 design 分支；`dark_gen.py`、`status/` 是否公開）、feature 1 封（寫死的顏色改 class／CSS 變數）、review 1 封（驗收 design 分支）。上面「給其他角色的請求」以這些信為準。
+- 沒有改程式。`origin/main` 仍是 `762406ba`。
+- 唯讀試合併（`git merge-tree`，design 對各分支**兩兩**比對，都沒有衝突）：audio/missing-and-bad `bc3a3683`、content/restaurant-words `5a104cd7`、content/restore-readings-1127 `4dea01a3`、content/roman-fix `4225d81c`、feature/alpha-quiz-all-consonants `ab6b5eb0`、feature/vowel-tag-fix `f17d2abe`。全部一起合併沒有測。
+- 在別人交接檔看到、但沒有寄信給 design 的事項（這次沒做）：
+  - content：4 篇短文缺 SVG 圖示 `U.rd_delivery2`、`U.rd_rent2`、`U.rd_motosai2`、`U.rd_sabai2`（目前顯示 emoji）。這段在 JS 裡，不在目前列給 design 的領地內，等使用者決定。
+  - feature：寬 320 時字母測驗「母音」範圍鈕換到第二行；SVG 重複 ID（`aol205` 等）。
+- 更正：`agent.md` 附錄 H 由設計維護，補上 `designPolish`、`dark_gen.py` 位置是設計的待辦（上面寫成請發布補，作廢）。這次沒有改使用者電腦上的 `agent.md`。
