@@ -19,6 +19,9 @@
     python3 make_audio.py --gender m --voice th-TH-Chirp3-HD-Charon --redo
                                              指定語音並全部重做
     python3 make_audio.py --rate 0.9         語速（預設 0.9）
+    python3 make_audio.py --list new.json --out out
+                                             只做指定清單，輸出到 out/audio、out/audio/m
+                                             （不動正式的 audio/）
 只需要 macOS 內建的 Python 3，不用安裝任何套件。
 """
 import argparse, base64, getpass, hashlib, json, os, sys, time, urllib.error, urllib.request
@@ -33,6 +36,11 @@ SETS = {
           "prefer": ["Chirp3-HD-Charon", "Chirp3-HD-Puck", "Chirp3-HD-Orus", "Chirp3-HD-Fenrir"]},
 }
 TIERS = ["Chirp3-HD", "Neural2", "Wavenet", "Standard", ""]
+# 語音引擎容易念錯的寫法：送去合成時換成實際念法；檔名仍用原文字的 md5，網頁不用改
+SYNTH = {
+    "ตลาดอ.ต.ก.": "ตลาด ออ ตอ กอ",
+    "ไปตลาดอ.ต.ก.ยังไง": "ไปตลาด ออ ตอ กอ ยังไง",
+}
 
 
 def fname(text):
@@ -92,7 +100,7 @@ def run_set(key, voices, texts, cfg, voice, rate, redo):
     print(f"\n【{cfg['label']}】語音：{voice}　語速：{rate}　共 {len(texts)} 句，需要產生 {len(todo)} 句。")
     done = fail = 0
     for i, t in enumerate(todo, 1):
-        body = {"input": {"text": t},
+        body = {"input": {"text": SYNTH.get(t, t)},
                 "voice": {"languageCode": "th-TH", "name": voice},
                 "audioConfig": {"audioEncoding": "MP3", "speakingRate": rate}}
         for attempt in range(3):
@@ -105,7 +113,7 @@ def run_set(key, voices, texts, cfg, voice, rate, redo):
             except Exception as e:
                 if attempt == 2:
                     fail += 1
-                    print(f"\n  失敗：{t}　{e}")
+                    print(f"\n  失敗：{t}　{str(e).replace(key, '***')}")
                 else:
                     time.sleep(2 * (attempt + 1))
         print(f"\r  進度 {i}/{len(todo)}", end="", flush=True)
@@ -123,7 +131,14 @@ def main():
     ap.add_argument("--rate", type=float, default=0.9, help="語速，1.0 為正常（預設 0.9）")
     ap.add_argument("--redo", action="store_true", help="全部重新產生")
     ap.add_argument("--list-voices", action="store_true", help="列出可用的泰語語音後結束")
+    ap.add_argument("--list", default=LIST, help="要產生的文字清單（預設 audio_list.json）")
+    ap.add_argument("--out", help="輸出資料夾；指定時寫到 <out>/audio 和 <out>/audio/m，不動正式音檔")
     a = ap.parse_args()
+    if a.list != LIST and not a.out:
+        sys.exit("用 --list 指定其他清單時，請同時給 --out，否則會把正式的 manifest.js 改成只剩這份清單。")
+    if a.out:
+        for g, sub in (("f", "audio"), ("m", os.path.join("audio", "m"))):
+            SETS[g]["dir"] = os.path.join(os.path.abspath(a.out), sub)
     if a.voice and a.gender == "both":
         sys.exit("指定 --voice 時，請同時用 --gender f 或 --gender m 說明是哪一套。")
 
@@ -133,13 +148,13 @@ def main():
     try:
         voices = thai_voices(key)
     except Exception as e:
-        sys.exit(f"無法取得語音清單，請確認金鑰正確、且已啟用 Cloud Text-to-Speech API。\n{e}")
+        sys.exit("無法取得語音清單，請確認金鑰正確、且已啟用 Cloud Text-to-Speech API。\n" + str(e).replace(key, "***"))
     if a.list_voices:
         label = {"FEMALE": "女聲", "MALE": "男聲"}
         print("\n".join(f"{n}　{label.get(g, g)}" for n, g in sorted(voices)) or "（沒有泰語語音）")
         return
 
-    texts = json.load(open(LIST, encoding="utf-8"))
+    texts = json.load(open(a.list, encoding="utf-8"))
     for g in (["f", "m"] if a.gender == "both" else [a.gender]):
         run_set(key, voices, texts, SETS[g], a.voice, a.rate, a.redo)
 
