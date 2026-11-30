@@ -68,7 +68,11 @@ Playwright：容器內已有 Chromium（只有 Chromium，沒有 WebKit，所以
 - 本機刪檔預設不被允許；要刪先用 `device_request_delete_permission`；使用者拒絕就改移到 `_to_delete/`。
 - 不要動使用者在專案資料夾放的暫存、備份（`Backup/`、`*.zip`、`thai_vocab_before_fix_1127.html` 等）。
 
-### 8. 目前狀態（2026-11-30 11:40）
+### 8. 目前狀態
+- 2026-11-30 17:42 發布：main = `2bd500f4`（= release/20261130，14 支分支＋移除開發檔，review 第三輪通過）。開發檔（status/、perf/、腳本、audio_list.json）只留在各角色分支，不進 main；之後整合時同樣在 release 分支最後一個 commit 移除。
+- 尚待：ขอไข่ดาวไม่สุกมาก 男女聲音檔（使用者執行腳本）；perf P2（sw.js 網址參數）；使用者 iPhone 實機確認。
+
+#### 舊紀錄（2026-11-30 11:40）
 - main：`762406ba`（自動播放被別的音檔打斷時改為暫停可繼續；短文單字意思卡浮在導覽列上方）。網站已部署這一版。
 - 本機 `thai_vocab.html`：= main 加上「字母測驗『子音』範圍」（來自另一個對話，當時尚未進 GitHub）。載入畫面縮短的改動也在裡面。整合完成後要用整合結果覆蓋，並先比對。
 - 待整合的分支（都已推到 GitHub）：
