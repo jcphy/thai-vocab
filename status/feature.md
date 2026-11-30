@@ -44,3 +44,8 @@
 - 設計：寬 320 時「母音」按鈕換到第二行。
 - 設計（SVG 圖示）／審核：內嵌 SVG 重複放進頁面造成重複 ID。依序切換各頁時量到：`aol205` ×2（quiz、map、travel、region）；`cSky cDawn cNight cGold cStone cRoof cRoofG cWater` 等 ×2（cul、fav、set，列表只取前 8 個）。首頁剛載入時沒有重複。是否影響顯示沒有驗證。
 - 發布：舊的 status.md（本機）還寫「子音在本機檔、尚未推送」，現況以本檔為準。
+
+### 11:32 補充：改用留言板（comms）
+- 收件：0 封。
+- 寄出 3 封（20261130-1132-from-feature-*）：main（整合兩分支、衝突解法）、design（320 寬「母音」換行；和 design f31b4b75 本機合併後量到仍換行）、review（驗收字母測驗兩項修改）。
+- 兩個 feature 分支和 design、audio、content 三個分支（共 5 個遠端分支）兩兩 `git merge-tree` 試合併沒有衝突；全部一起合併沒測。
