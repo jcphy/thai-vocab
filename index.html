@@ -11889,7 +11889,18 @@ const READ = (function(){
   let deck = [], di = 0, flipped = false, selTok = null;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const toks = t => t.split(" ").map(x => { const p = x.split("|"); const f = p[2].charAt(0) === "·"; const m = VOICE === "m"; return {th:m ? toMaleTh(p[0]) : p[0], ro:m ? toMaleRo(p[1]) : p[1], zh: f ? p[2].slice(1) : p[2], fn:f}; });   // 男聲：ฉัน→ผม、ค่ะ／คะ→ครับ
+  /* 男聲轉換的例外：這些句子在講解「ค่ะ／คะ／ดิฉัน」本身，或 ฉัน 是另一個意思（僧人用膳），要保留原文。
+     以整句泰文（去掉分詞空格）比對；短文改了這幾句時，這裡要一起改 */
+  const KEEP_ORIG = new Set([
+    "ผู้ชายพูดสวัสดีครับผู้หญิงพูดสวัสดีค่ะ",
+    "คำลงท้ายเช่นครับและค่ะทำให้ประโยคสุภาพ",
+    "ผู้ชายใช้ครับผู้หญิงใช้ค่ะ",
+    "ผู้หญิงใช้คะเมื่อถามคำถาม",
+    "คำว่าผมใช้โดยผู้ชายและดิฉันใช้โดยผู้หญิงในโอกาสทางการ",
+    "เช่นคำว่ากินใช้ว่าเสวยกับพระมหากษัตริย์และฉันกับพระ"
+  ]);
+  const keepOrig = t => KEEP_ORIG.has(t.split(" ").map(x => x.split("|")[0]).join(""));
+  const toks = t => { const m = VOICE === "m" && !keepOrig(t); return t.split(" ").map(x => { const p = x.split("|"); const f = p[2].charAt(0) === "·"; return {th:m ? toMaleTh(p[0]) : p[0], ro:m ? toMaleRo(p[1]) : p[1], zh: f ? p[2].slice(1) : p[2], fn:f}; }); };   // 男聲：ฉัน→ผม、ค่ะ／คะ→ครับ
   const rdTitle = s => VOICE === "m" ? toMaleTh(s) : s;
   const rdRo = s => VOICE === "m" ? toMaleRo(s) : s;
   const DICE = ART.ui("shuffle");
@@ -11900,7 +11911,9 @@ const READ = (function(){
     const seen = {}, out = [];
     r.s.forEach(s => toks(s.t).forEach(k => {
       if(k.fn || seen[k.th]) return; seen[k.th] = 1;
-      const e = READ_EX[k.th]; out.push({th:k.th, ro:k.ro, zh:k.zh, ex: e ? {th:rdTitle(e[0]), ro:VOICE === "m" ? toMaleRo(e[1]) : e[1], zh:e[2]} : {th:sentTh(s), ro:sentRo(s), zh:s.zh}});
+      // 男聲時保留原文的字（例如僧人用膳的 ฉัน）不套一般例句（例句會被改成 ผม），改用原句
+      const orig = VOICE === "m" && keepOrig(s.t) && toMaleTh(k.th) !== k.th;
+      const e = orig ? null : READ_EX[k.th]; out.push({th:k.th, ro:k.ro, zh:k.zh, ex: e ? {th:rdTitle(e[0]), ro:VOICE === "m" ? toMaleRo(e[1]) : e[1], zh:e[2]} : {th:sentTh(s), ro:sentRo(s), zh:s.zh}});
     }));
     return out;
   }
