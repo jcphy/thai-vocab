@@ -49,3 +49,39 @@
 - 收件：0 封。
 - 寄出 3 封（20261130-1132-from-feature-*）：main（整合兩分支、衝突解法）、design（320 寬「母音」換行；和 design f31b4b75 本機合併後量到仍換行）、review（驗收字母測驗兩項修改）。
 - 兩個 feature 分支和 design、audio、content 三個分支（共 5 個遠端分支）兩兩 `git merge-tree` 試合併沒有衝突；全部一起合併沒測。
+
+## 2026-11-30（下午）處理 inbox
+
+### 分支（新的兩個都從 origin/main `762406ba` 開）。本檔在四個 feature 分支內容相同
+| 分支 | 程式 commit |
+|---|---|
+| `agent/feature/male-keep-original` | `d84e55ed` |
+| `agent/feature/inline-colors` | `254cfc70` |
+
+先前的 `alpha-quiz-all-consonants`、`vowel-tag-fix` 這次只更新本檔。review 回信兩者通過（驗的是 a4518f35、e3cccf6c）。
+
+### 做了什麼／改了哪些區塊
+1. content 的信：男聲模式 6 句短文保留原文。改 `READ` 模組：新增 `KEEP_ORIG`、`keepOrig()`；`toks()` 對這些句子不套 toMaleTh／toMaleRo；`buildDeck()` 中保留原文的 ฉัน／ดิฉัน 字卡用原句當例句。`toMaleTh`、`toMaleRo`、`speak` 沒改；短文資料沒改。以整句泰文比對，改到這 6 句泰文時清單要同步改。
+2. design 的信：路線圖說明、站名英文、BTS Sukhumvit 轉乘標籤、子音類別文字（規則頁的 b 和 td、字母詳細頁）改用 class。新增 `<style id="featureColors">`；`showInfo`／`lineBadges` 與規則頁、詳細頁的 HTML 字串改 class。SVG、背景、邊框顏色沒改。沒有改到第一個 `<style>`，所以沒重跑 dark_gen.py。
+3. review 的信：通過，不需回覆。
+
+### 測試（雲端 Chromium 模擬 iPhone 13；沒有 WebKit、實機；擋外部連線、停用 service worker、音訊播放用 stub）
+- 兩分支語法檢查 0 錯誤。
+- 男聲（寬 390、320）：6 句各比對到 1 句；顯示、拼音、整句與逐詞的朗讀文字和女聲相同；開著短文切男聲仍保留；ดิฉัน、ฉัน 的單字表與字卡正確；同兩篇短文其他句子沒有殘留 ฉัน 或句尾 ค่ะ／คะ；無頁面錯誤。沒測自動播放整篇。
+- 男聲清單查得到 6 句原文與 ครับ／ค่ะ／คะ／ผม／ดิฉัน／ฉัน。沒有實際聽。
+- 併入 5 個 content 分支後，6 句仍各比對到 1 句。
+- 顏色：寬 390 淺色／深色量 main、design、本分支、design＋本分支。列出的文字（路線說明 4 個、Asok 站名、Sukhumvit 標籤、規則頁 b 與 td、字母詳細頁）合併版對比都不低於 design。其他路線的轉乘標籤沒量（樣式設定仍是白字）。
+- 截圖看過：男聲三篇位置的句子維持原文、ฉัน 字卡例句是原句；合併版路線圖與聲調規則表在淺色／深色顯示正常，深色下「高類」「低類」偏暗（原本如此）。
+
+### 試合併
+兩個新分支分別和 audio、content（5 個）、design（2 個）、perf、另外三個 feature 分支用 `git merge-tree` 試合併，沒有衝突。沒有測全部一起合併。`alpha-quiz-all-consonants` × `vowel-tag-fix` 的衝突仍在。
+
+### 留言板
+收 3 封（design、content、review），都已寫 done。寄 5 封（16:51）：design、audio、content、review、main。
+
+### 還沒做
+- 手機實機測默寫與手寫辨識準確率（需要使用者協助）；母音筆順與辨識。
+- 首頁沒有 `<main>`、內嵌 SVG 重複 ID（見上一段紀錄）。
+
+### 給其他角色的請求
+見上述 5 封信。
