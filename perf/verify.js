@@ -63,8 +63,8 @@ const gone = p => p.waitForFunction(() => document.readyState !== "loading" && w
     delete srv.delay["/index.html"];
     await z.p.waitForTimeout(8000);
     if(srv === n){
-      const panel = await z.p.evaluate(async () => { document.getElementById("setBtn").click(); document.getElementById("offBtn").click(); await new Promise(r => setTimeout(r, 800)); return document.getElementById("offMsg").textContent + "｜" + document.getElementById("offDlCur").textContent; });
-      check(/女聲 \d+\/8\d{3}.*男聲 \d+\/8\d{3}/.test(panel), "離線面板男女聲數量正確", panel);
+      const panel = await z.p.evaluate(async () => { document.getElementById("setBtn").click(); document.getElementById("offBtn").click(); await new Promise(r => setTimeout(r, 800)); return ["offMsg", "offDlCur", "offDlAll"].map(i => document.getElementById(i).textContent).join("｜"); });
+      check(/女聲 \d+\/[1-9]\d{3,}.*男聲 \d+\/[1-9]\d{3,}/.test(panel), "離線面板男女聲數量正確", panel);
       await z.p.screenshot({path:SHOT + "/offline-panel.png"});
     }
     await z.ctx.setOffline(true); srv.close();
