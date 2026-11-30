@@ -13403,9 +13403,12 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   :root:root:root .flash-wrap:not(.focus) .flash-dock{ position:static; }
 }
 
-/* 字母測驗的「開始」和單字測驗一致：固定在導覽列上方 */
-:root:root:root body:not(.qz-full) #alBody > .qz-go{ position:sticky; bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom)); z-index:5; box-shadow:0 10px 24px -10px rgba(20,60,45,.5); }
-@media (min-width:900px){ :root:root:root body:not(.qz-full) #alBody > .qz-go{ bottom:16px; } }
+/* 字母測驗的「開始」和單字測驗一致：固定在導覽列上方。
+   高度不到 600（如 320×568）時不固定，否則第一眼會蓋住題型第二排 */
+@media (min-height:600px){
+  :root:root:root body:not(.qz-full) #alBody > .qz-go{ position:sticky; bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom)); z-index:5; box-shadow:0 10px 24px -10px rgba(20,60,45,.5); }
+}
+@media (min-width:900px) and (min-height:600px){ :root:root:root body:not(.qz-full) #alBody > .qz-go{ bottom:16px; } }
 /* 窄手機：字母頁六個分頁維持一行 */
 @media (max-width:360px){
   :root:root:root #alTabs{ flex-wrap:nowrap !important; gap:0; }
