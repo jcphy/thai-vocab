@@ -13333,5 +13333,25 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   #quizBody .qz-row button{ min-height:46px; }
 }
 </style>
+<style id="designPolish">
+/* ===== 設計角色維護：視覺統一層（放在最後，蓋過前面的樣式）=====
+   dark_gen.py 不會處理這一段，深色值直接寫在這裡。 */
+
+/* ---- 1. 圓角：卡片 / 控制項 / 小元件 三級 ---- */
+:root{ --r-card:18px; --r-ctl:14px; --r-sm:12px; --tap:44px; }
+:root:root:root :is(.word-card,.cu-sec,.cu-time,.rd-item,.rd-sent,.rd-pop,.ph-pat,.al-rule,.tt-wrap,.qz-card,.rg-card,.tv-list,.fv-row,.td-card,.td-row){ border-radius:var(--r-card); }
+:root:root:root :is(.fv-acts button,.bk-row button,#offPanel button,.cu-w,.td-w,.rd-lv){ border-radius:var(--r-ctl); }
+
+/* ---- 3. 分段按鈕：全站同高 ---- */
+:root:root:root :is(#subNav button, .mode-toggle:not(#viewTabs) button, .set-seg button, .sc-seg button, #alTabs button){ min-height:var(--tap); }
+:root:root:root .mode-toggle:not(#viewTabs) button{ display:inline-flex; align-items:center; justify-content:center; }
+:root:root:root :is(#subNav, .mode-toggle:not(#viewTabs), .set-seg, .sc-seg){ padding:3px; border-radius:var(--r-ctl); }
+
+/* ---- 4. 版面間距 ---- */
+:root:root:root .rd-lv{ margin:6px 0 10px; }
+:root:root:root .empty{ text-wrap:balance; line-height:1.9; padding-inline:12px; }
+.td-lead, .td-note, .qz-note, .rd-intro{ text-wrap:pretty; }
+
+</style>
 </body>
 </html>
