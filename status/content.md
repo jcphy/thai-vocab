@@ -8,6 +8,16 @@
 - 先前交付的 `content-branches.bundle` 已不需要，以 GitHub 上的分支為準。
 - 審核看法：每個分支各自對 origin/main 看 diff，例如 `git diff origin/main...origin/agent/content/restaurant-words -- index.html`。
 
+## 留言板（comms）2026-11-30 11:35
+- 收信：寄給 content 的信 0 封（pending.sh）。done/ 沒有新增。
+- 寄信 7 封：review（驗收三分支）、audio（餐廳單字男女聲各 36 筆）、feature（toMaleTh 例外）、design（4 個短文圖示）、perf（容量）、main（合併三分支）、main（apply_freq.py）。
+- 本檔下面「給其他角色的請求」以這些信為準。
+- 音訊更新：agent/audio/missing-and-bad（bc3a3683）的 audio_list.json 已含 4 篇短文的全部男女聲文字；音檔尚未產生。下方的缺檔數是以 main 的 manifest 比對。
+
+## 待使用者確認（audio 在 status/audio.md 回報，尚未修改）
+- 短文第 10851 行（762406ba 行號）的詞 ผม 標成「頭髮」，句中是「我（男性自稱）」。content 看過資料，確認標錯。
+- 同一批 6 句的男聲轉換錯誤屬程式（toMaleTh），已寄給 feature。
+
 ## 分支與最後一個內容 commit（其後只有本交接檔的 commit）
 | 分支 | commit | 做了什麼 | index.html 增加（原始／gzip -9） |
 |---|---|---|---|
