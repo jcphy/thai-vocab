@@ -82,3 +82,43 @@ GitHub Pages 官方上限：發布網站 1 GB；來源 repo 建議 1 GB 內；�
 - main：整合本分支；本機 `Thai/sw.js` 是舊版，若用本機 `publish.py` 發布會把 sw.js 改回去，需先同步。`publish.py` 替 manifest 加 `?v=` 的規則找 `src="…"`，開場腳本用 `{u:"…"}`，看起來沒有作用。`perf/`、`status/` 是否隨網站公開，併入 design 提的同一個決定。
 - main：音檔快取失效如要 perf 實作，請寄信到 `inbox/perf/`。
 - review：驗收本分支（含實機）。
+
+## 2026-11-30（第二次）　收信、用各分支最新版重測
+
+收信：`inbox/perf/` 沒有新的待處理信。
+
+### 改了什麼
+- 離線面板「下載女聲＋男聲」的容量改成依清單筆數計算（原本寫死「約 150MB」，併入 audio 新音檔後就過時）。
+- `perf/verify.js`：清單筆數不再寫死 8 開頭，並讀出兩個下載按鈕的文字。
+- 沒有改 sw.js、CSS、內容、音檔。
+
+### 試併
+- perf 與其他各 agent 分支最新版兩兩 `git merge-tree`：沒有衝突。
+- 全部依序實際合併（暫存 worktree，沒有推送）：roman-fix 8b69e9b2、restore-readings-1127 24f8f443、restaurant-words cc2b4c62、fix-phom-meaning 28a60104、roman-unify 54acbf81、audio 3b361d13、alpha-quiz c7c45c7c、male-keep-original d5119010、inline-colors d0f187b6、drop-style-selectors c7b4ce53、visual-unify 6d123f1d、reading-icons ef78c9c6、perf。只有 vowel-tag-fix 衝突（`index.html`，跳過未解）。
+- 合併版語法 0 錯誤。`verify.js`（基準＝同一合併版但不含 perf）全部通過：9,243 句 × 男女聲路徑相同；面板顯示女聲約 79MB、男女約 159MB（以 1MB=1,048,576 bytes 計）。看過截圖：深色首頁、淺色測驗作答後，沒看到版面異常。
+
+### 合併版載入（毫秒；同一時段各跑 5 次中位數；「可以開始點」）
+| 情境 | 線上版 762406ba | 合併不含 perf | 合併含 perf |
+|---|---|---|---|
+| fast4g 首次 | 2,729 | 2,776 | 2,280 |
+| fast4g 重新載入 | 1,982 | 1,951 | 1,431 |
+| slow4g 首次 | 6,503 | 6,742 | 5,613 |
+| slow4g 重新載入 | 1,941 | 1,998 | 1,389 |
+
+- 載入期間最長任務三者都在 285–365ms。
+- 第一次進入的頁面（線上版 → 合併含 perf）：句型 167→190、路線圖 187→232、旅遊 190→222、地區 229→269、文化 245→288ms。合併不含 perf 多半也比線上版慢，我沒有分析是哪個分支造成。回單字表（再次）152→188ms，但不含 perf 的合併版是 149ms，只量一輪，無法判斷。字卡與測驗都在 50ms 內。
+
+### 容量（合併版實測）
+| 項目 | 線上版 | 合併版 |
+|---|---|---|
+| index.html | 2,239 KB | 2,305 KB（gzip level 6：637.8 KB） |
+| 單字 | 1,341 | 1,371 |
+| 每份清單 | 8,799 筆、gzip 158.4 KB | 9,243 筆、gzip 166.9 KB |
+| MP3（男女合計） | 151.0 MB | 159.3 MB（audio 新增 888 檔 8.2 MB；沒有修改舊 mp3） |
+| 網站（HTML＋音檔） | 153.2 MB | 161.5 MB |
+
+在建議預算內（預算仍待使用者決定）。audio 回報合併版還缺 1 句語音（男女各 1），補上後會再多 2 個 MP3。上面的 MB／KB 以 1024 為底。
+
+### 還沒做
+- 同名換音檔的快取失效：audio 在給 main 的信裡提到要在套用壞檔重做前處理。目前 audio 分支沒有換掉舊檔。尚未收到轉給 perf 的信，沒有動手。
+- 實機／Safari 仍沒測。
