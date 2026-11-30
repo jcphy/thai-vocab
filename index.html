@@ -13412,6 +13412,12 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   :root:root:root #alTabs button{ padding-inline:2px; font-size:12px; letter-spacing:-.02em; }
 }
 
+/* 窄手機：字母測驗的範圍鈕（含「子音」共 5 個）等分排成一行 */
+@media (max-width:374px){
+  :root:root:root #alBody :has(> [data-aq="cat"]){ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
+  :root:root:root #alBody [data-aq="cat"]{ min-width:0; padding-inline:0; white-space:nowrap; }
+}
+
 /* ---- 7. 對比（部分顏色寫在 inline style，只能用屬性選擇器蓋） ---- */
 :root:root:root :is(.rd-tt span, .rd-tt small, .rd-title small, .rd-back){ color:var(--muted) !important; }
 :root:root:root .al-d-mean{ color:color-mix(in srgb, var(--muted) 70%, var(--ink)) !important; }
