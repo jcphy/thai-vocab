@@ -1761,35 +1761,58 @@ body[data-pg="flash"] #toTop{ display:none !important; }
 <script>
 (function(){
   var bar = document.getElementById("ldBar"), tuk = document.getElementById("ldTuk"), ld = document.getElementById("loader"), tx = document.getElementById("ldTx"), pc = document.getElementById("ldPc");
-  var shown = 0, target = 3, done = false, docOK = false, pageLoaded = false;
-  var FILES = [{u:"audio/manifest.js", got:0, tot:0, ok:false}, {u:"audio/m/manifest.js", got:0, tot:0, ok:false}];
-  function set(v){ shown = v; var s = v.toFixed(1) + "%"; bar.style.width = v >= 99.95 ? "calc(100% + 2px)" : s; bar.style.borderColor = v >= 99.95 ? "#d62828" : ""; tuk.style.left = s; pc.textContent = Math.round(v) + "%"; }
-  function calc(){   // 0–30：網頁本體；30–95：音檔清單（依實際下載位元組）；95–100：頁面完成
-    var base = docOK ? 30 : Math.min(28, target), fr = 0;
-    FILES.forEach(function(f){ fr += f.ok ? 1 : (f.tot ? Math.min(.98, f.got / f.tot) : (f.got ? Math.min(.9, f.got / 520000) : 0)); });
-    var v = base + (docOK ? (fr / FILES.length) * 65 : 0);
-    if(FILES.every(function(f){ return f.ok; }) && pageLoaded) v = 100;
-    target = Math.max(target, v);
+  var shown = 0, target = 3, done = false, docOK = false;
+  var MIN_SHOW = 800, HOLD = 200, started = performance.now(), tail = null;   // 嘟嘟車至少顯示 MIN_SHOW 毫秒（含滿格停留 HOLD）
+  function seen(){   // 嘟嘟車已經在畫面上多久：從瀏覽器第一次畫出內容算起；拿不到就從這段程式開始算
+    var p = performance.getEntriesByName ? performance.getEntriesByName("first-contentful-paint")[0] : null;
+    return performance.now() - (p ? p.startTime : started);
   }
-  var iv = setInterval(function(){ if(!docOK && target < 28) target += 0.6; calc(); shown += (target - shown) * 0.4; if(target - shown < .15) shown = target; set(shown); if(shown >= 99.9 && !done) finish(); }, 60);
-  function finish(){ if(done) return; done = true; clearInterval(iv); set(100); setTimeout(function(){ ld.classList.add("out"); setTimeout(function(){ if(ld.parentNode) ld.parentNode.removeChild(ld); }, 300); }, 200); }   // 完成後 0.2 秒停留 + 0.3 秒淡出＝0.5 秒（原本 0.35＋0.35＋…約 0.8 秒）
-  function inject(src, f){ var s = document.createElement("script"); s.src = src; s.onload = s.onerror = function(){ f.ok = true; }; document.head.appendChild(s); }
+  // 開場只等「目前聲音」那份音檔清單；另一份等第一份到齊後在背景下載
+  var voice = "f"; try{ if(localStorage.getItem("voice") === "m") voice = "m"; }catch(e){}
+  var F = {u:"audio/manifest.js", key:"AUDIO_MAP", got:0, tot:0, ok:false}, M = {u:"audio/m/manifest.js", key:"AUDIO_MAP_M", got:0, tot:0, ok:false};
+  var MAIN = voice === "m" ? M : F, OTHER = voice === "m" ? F : M, allReady;
+  window.manifestsReady = new Promise(function(ok){ allReady = ok; });   // 兩份都有結果（離線下載要等這個）
+  function set(v){ shown = v; var s = v.toFixed(1) + "%"; bar.style.width = v >= 99.95 ? "calc(100% + 2px)" : s; bar.style.borderColor = v >= 99.95 ? "#d62828" : ""; tuk.style.left = s; pc.textContent = Math.round(v) + "%"; }
+  function calc(){   // 0–30：網頁本體；30–95：音檔清單（依實際下載位元組）；100：可以使用
+    var base = docOK ? 30 : Math.min(28, target), fr = MAIN.ok ? 1 : (MAIN.tot ? Math.min(.98, MAIN.got / MAIN.tot) : Math.min(.9, MAIN.got / 620000));
+    target = Math.max(target, base + (docOK ? fr * 65 : 0));
+  }
+  function ready(){ return docOK && MAIN.ok; }
+  var iv = setInterval(function(){
+    if(done) return;
+    if(!ready()){ if(!docOK && target < 28) target += 0.6; calc(); set(shown + (target - shown) * 0.4); return; }
+    // 資料到齊：用剩下的時間把進度條跑滿（至少 120ms，看得到車子開到終點）
+    if(!tail) tail = {t:Date.now(), v:shown, d:Math.max(120, MIN_SHOW - HOLD - seen())};
+    var k = Math.min(1, (Date.now() - tail.t) / tail.d);
+    set(tail.v + (100 - tail.v) * k);
+    if(k >= 1) finish();
+  }, 30);
+  function finish(){ if(done) return; done = true; clearInterval(iv); set(100); setTimeout(function(){ ld.classList.add("out"); setTimeout(function(){ if(ld.parentNode) ld.parentNode.removeChild(ld); }, 300); }, HOLD); }   // 完成後 0.2 秒停留 + 0.3 秒淡出
+  function settle(f){
+    if(f.ok) return; f.ok = true;
+    if(f === MAIN){
+      // 另一份還沒到之前，先拿這份暫代（兩份的「文字 → 檔名」相同；女聲模式遇到 ครับ 句子仍會指到 audio/m/）；下載完會被真正的清單蓋掉
+      if(!window[OTHER.key] && window[MAIN.key]) window[OTHER.key] = window[MAIN.key];
+      setTimeout(function(){ getFile(OTHER); }, 0);
+    } else allReady();
+  }
+  function inject(src, f){ var s = document.createElement("script"); s.src = src; s.onload = s.onerror = function(){ settle(f); }; document.head.appendChild(s); }
   function getFile(f){
     function viaTag(){ inject(f.u, f); }
     if(!window.fetch || !window.ReadableStream){ viaTag(); return; }
     fetch(f.u).then(function(r){
       if(!r.ok || !r.body) throw 0;
-      f.tot = +r.headers.get("content-length") || 0;
+      f.tot = r.headers.get("content-encoding") ? 0 : +r.headers.get("content-length") || 0;   // 壓縮傳輸時 content-length 是壓縮後大小，不能拿來算進度
       var rd = r.body.getReader(), chunks = [], dec = new TextDecoder("utf-8"), txt = "";
       (function pump(){ return rd.read().then(function(x){
-        if(x.done){ txt += dec.decode(); var s = document.createElement("script"); s.text = txt; document.head.appendChild(s); f.ok = true; return; }
+        if(x.done){ txt += dec.decode(); var s = document.createElement("script"); s.text = txt; document.head.appendChild(s); settle(f); return; }
         f.got += x.value.length; txt += dec.decode(x.value, {stream:true}); return pump(); }); })().catch(function(){ viaTag(); });
     }).catch(viaTag);
   }
-  function go(){ docOK = true; setTimeout(function(){ FILES.forEach(getFile); }, 0); }
+  function go(){ docOK = true; setTimeout(function(){ getFile(MAIN); }, 0); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
-  if(document.readyState === "complete") pageLoaded = true; else window.addEventListener("load", function(){ pageLoaded = true; });
-  setTimeout(function(){ FILES.forEach(function(f){ f.ok = true; }); pageLoaded = true; docOK = true; target = 100; }, 15000);   // 保險
+  setTimeout(function(){ docOK = true; settle(MAIN); }, 15000);   // 保險：最多等 15 秒
+  setTimeout(function(){ allReady(); }, 30000);
 })();
 </script>
 
@@ -8426,6 +8449,7 @@ const SETPG = (function(){
   function files(v){ const m=v==="m"?window.AUDIO_MAP_M:window.AUDIO_MAP, dir=v==="m"?"audio/m/":"audio/"; return [...new Set(Object.values(m||{}))].map(f=>new URL(dir+f,location.href).href); }
   async function cachedSet(){ const c=await caches.open("audio-v1"); return new Set((await c.keys()).map(r=>r.url)); }
   async function refresh(){
+    await window.manifestsReady;
     const have=await cachedSet(), st={};
     for(const v of ["f","m"]){ const fl=files(v); st[v]={n:fl.filter(u=>have.has(u)).length, t:fl.length}; }
     const cur=st[VOICE];
@@ -8441,6 +8465,7 @@ const SETPG = (function(){
   async function download(vs){
     if(busy){ stop=true; return; }
     busy=true; stop=false;
+    await window.manifestsReady;
     try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
     const have=await cachedSet(), c=await caches.open("audio-v1");
     const todo=vs.flatMap(files).filter(u=>!have.has(u));
