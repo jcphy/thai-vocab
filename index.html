@@ -13426,6 +13426,11 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
 :root:root:root[data-theme="dark"] b[style*="color:#d6001c"]{ color:#ff7d8a !important; }
 :root:root:root #mapInfo div[style*="color:#c0392b"]{ color:var(--roman) !important; }
 
+/* ---- 8. 按下去的回饋（用 scale，不影響原本用 transform 定位的按鈕） ---- */
+@media (prefers-reduced-motion:no-preference){
+  :is(.td-go,.td-row,.td-w,.rd-item,.cu-w,.qz-go,.qz-opt,.qz-chip,.cat-btn,.rd-rand,.auto-btn,.scope-btn,.icon-btn,.word-say){ transition:scale .12s ease, background-color .18s ease; }
+  :is(.td-go,.td-row,.td-w,.rd-item,.cu-w,.qz-go,.qz-opt,.qz-chip,.cat-btn,.rd-rand,.auto-btn,.scope-btn,.icon-btn,.word-say):active:not(:disabled){ scale:.975; }
+}
 </style>
 </body>
 </html>
