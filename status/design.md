@@ -85,3 +85,12 @@ design 的交接只寫在 `agent/design/visual-unify` 的這個檔（`reading-ic
 - 語法 4 段 0 錯誤；dark_gen 重跑無差異；與其他 8 個 agent 分支兩兩 merge-tree 無衝突（含新的 perf f5b7906a；feature 兩分支彼此的衝突不在此列）。
 - 暫存副本（本分支＋all-consonants a4518f35＋perf f5b7906a，未推送）：版面量測相同，五顆範圍鈕在 320／360／375／390 淺深色都是一行。
 - 沒測：WebKit、實體 iPhone、Sarabun 字型（高度剛好在 600 附近的機型，換字型後間距可能略有不同）。
+
+## 疊起來的分支 agent/design/drop-style-selectors（2026-11-30）
+= visual-unify（6d123f1d）＋併入 feature/inline-colors（d0f187b6）＋以下 design 修改。因為舊選擇器一定要和 inline-colors 一起才能拿掉，所以另開分支；單併 visual-unify 仍然成立。
+- 0b70b3b0：移除 designPolish 裡 9 行 `[style*=…]` 顏色選擇器（回覆 feature 來信）。
+- c3152cc4：featureColors 深色的 --cls-h-text 改 #ff8a7a、--cls-l-text 改 #8fb5f0（原 2.5–2.9 → 6.9–7.6）；designPolish 加 .al-demo-t 的顏色（color-mix，深色原 2.8–4.2、淺色中類 3.8 → 兩模式都 ≥5.0）。
+- 測試（Playwright＋Chromium，390×664，淺深色）：地圖站點資訊（含 Phaya Thai 與另外幾站）、發音規則、聲調表、子音分頁、ก ข ค 詳細面板，各 47 筆文字顏色；移除選擇器前後完全相同；改深色值後只有深色的高類／低類 8 筆改變，清單內沒有低於 4.5 的。沒有頁面錯誤。看過發音規則、聲調表、ข／ค 詳細、地圖資訊的淺深色截圖（聲調標籤的最後修改只做量測，沒有再截圖檢查）。
+- 語法 4 段 0 錯誤；dark_gen 重跑無差異。
+- 沒測：WebKit、實機、Sarabun 字型。
+- 還沒處理：手寫板「✓ 完成」提示的顏色寫在 JS 的 inline style，不在這次範圍。
