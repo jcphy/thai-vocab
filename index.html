@@ -9170,13 +9170,14 @@ const ALPHA = (function(){
   /* ---------- 事件 ---------- */
   /* ---------- 字母測驗（低音／中音／高音／母音，每回 10 題） ---------- */
   const AQ = {cat:"l", mode:"listen", G:null};
-  try{ const p = JSON.parse(localStorage.getItem("alpha.quiz") || "{}"); if(["l","m","h","v"].includes(p.cat)) AQ.cat = p.cat; if(["listen","see","tone","write"].includes(p.mode)) AQ.mode = p.mode; if(AQ.mode === "tone" && AQ.cat === "v") AQ.cat = "a"; }catch(e){}
+  try{ const p = JSON.parse(localStorage.getItem("alpha.quiz") || "{}"); if(["l","m","h","c","v","a"].includes(p.cat)) AQ.cat = p.cat; if(["listen","see","tone","write"].includes(p.mode)) AQ.mode = p.mode; if(AQ.mode === "tone" && (AQ.cat === "v" || AQ.cat === "c")) AQ.cat = "a"; else if(AQ.mode !== "tone" && AQ.cat === "a") AQ.cat = "c"; }catch(e){}
   const aqSave = () => { try{ localStorage.setItem("alpha.quiz", JSON.stringify({cat:AQ.cat, mode:AQ.mode})); }catch(e){} };
-  const AQ_CATS = [["l","低類"],["m","中類"],["h","高類"],["v","母音"]];
+  const AQ_CATS = [["l","低類"],["m","中類"],["h","高類"],["c","子音"],["v","母音"]];
   const aqShuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function aqItems(){
     if(AQ.cat === "v") return VOWELS.map(v => ({g:v[0], say:v[1], snd:v[2], key:v[2], tag:v[3] === "l" ? "長母音" : "短母音"}));
-    return CONSONANTS.filter(c => c[4] === AQ.cat && !RARE.has(c[0])).map(c => ({g:c[0], say:c[1], snd:c[2].split(" ")[0], name:c[2], key:c[2].split(" ")[0], tag:CLS[c[4]].zh}));
+    const all = AQ.cat === "c";   // 子音＝三類全部；標籤不透露類別
+    return CONSONANTS.filter(c => (all || c[4] === AQ.cat) && !RARE.has(c[0])).map(c => ({g:c[0], say:c[1], snd:c[2].split(" ")[0], name:c[2], key:c[2].split(" ")[0], tag:all ? "子音" : CLS[c[4]].zh}));
   }
   /* 聲調推導：給一個音節，自己判斷子音類別＋活死音節＋符號，選出聲調 */
   const AQ_TONES = ["平調","低調","降調","高調","升調"];
@@ -9453,7 +9454,7 @@ const ALPHA = (function(){
     const b = e.target.closest("[data-aq]"); if(!b) return false;
     const a = b.dataset.aq;
     if(a === "cat"){ AQ.cat = b.dataset.id; aqSave(); aqRender(); }
-    else if(a === "mode"){ AQ.mode = b.dataset.id; if(AQ.mode === "tone" && AQ.cat === "v") AQ.cat = "a"; else if(AQ.mode !== "tone" && AQ.cat === "a") AQ.cat = "l"; aqSave(); aqRender(); }
+    else if(a === "mode"){ AQ.mode = b.dataset.id; if(AQ.mode === "tone" && (AQ.cat === "v" || AQ.cat === "c")) AQ.cat = "a"; else if(AQ.mode !== "tone" && AQ.cat === "a") AQ.cat = "c"; aqSave(); aqRender(); }
     else if(a === "opt") aqAnswer(b.dataset.k);
     else if(a === "undo" || a === "clear"){ const q = AQ.G && AQ.G.qs[AQ.G.i]; if(q && (!q.done || q.redo) && q.strokes){ clearTimeout(q.auto); if(a === "undo") q.strokes.pop(); else q.strokes = []; if(q.redo){ q.fresh = false; aqPadState(); if(q.redo === "self"){ const n = $("aqBtns")?.querySelector('[data-aq="next"]'); if(n) n.disabled = !q.strokes.length; } } q.redraw(); } }
     else if(a === "check"){ const q = AQ.G && AQ.G.qs[AQ.G.i]; if(q) aqRedoCheck(q); }
