@@ -56,3 +56,12 @@ repo 根目錄（原本不在版本控制，先原樣納入再改）：`make_aud
   - 腳本和 `audio_list.json` 現在在 repo 根目錄，合併後會能從公開網站讀到。檔案裡沒有金鑰（以 `AIza` 字樣搜尋過）。若不想公開，請決定放法。
   - 之後本機 `Thai/make_audio.py`、`audio_list.json` 要以 repo 版同步（覆蓋前先問使用者）。
 - **效能**：產生後男女聲各多 398 個 MP3；兩份 manifest 仍由同一份清單產生。
+
+## 2026-11-30（第二次）　留言板上線、併入 content 新字
+
+- 收信：`comms` 的 `inbox/audio/` 沒有信。
+- content 在 `status/content.md`（三條 content 分支）給音訊的請求（合併後男女各缺 312 句）：已核對。在暫存 worktree 依序試合併 restore-readings-1127、restaurant-words、roman-fix、design/visual-unify、feature/alpha-quiz-all-consonants 後跑 `fix_check.py`：女聲缺 343（原 31＋312）、男聲缺 360（原 48＋312）、暫緩 3。feature/vowel-tag-fix 在這個順序下與前面的合併在 `index.html` 衝突，已跳過（沒有解衝突）。
+- `audio_list.json` 補 47 句（9,197 → 9,244）。試合併版的缺漏（暫緩 3 句除外）都已在清單中。新增例句裡男聲改寫的兩句（`แม่มารับผม`、`คืนนี้ผมจะโทรหาแม่`）意思正常；這次只用關鍵字抽查，不是逐句審。
+- `Thai/audio_agent/new_texts.json`、`使用說明.md`（上次由本角色新增的檔）更新為 445 句，寫回後比對 sha256。使用者尚未執行產生指令（沒有 `out/`）。
+- 其他角色的請求改走留言板：寄給 feature、content 各 1 封，main 2 封。
+- 這次沒有改 `index.html`、`audio/`、manifest。缺漏數仍不是 0（音檔尚未產生）。
