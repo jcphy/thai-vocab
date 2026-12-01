@@ -37,5 +37,13 @@
 ### 2026-12-01 追加（review 來信）
 深色模式「先隱藏標準體」勾選後的膠囊：字改用 var(--bg)，對比 2.5–3.1 → 7.06（淺色 5.83 不變）；dark_gen.py 重跑無差異。
 
+## 2026-12-01（下午）：配合 feature 的後半段
+
+分支：`agent/design/less-small-print-2`，從 feature 的 `agent/feature/less-small-print`（60994035）開，再合併 `agent/design/less-small-print`（cd24e74c）。**這支已經包含 design 前半段＋feature 後半段，main 整合這一支就好。**
+- featureHints 的樣式看過淺色、深色（首頁時間軸、字卡泡泡、句型、測驗徽章、字母測驗、收藏空狀態、景點 +1），沒有重疊，保留原樣。
+- designHints 新增第 11 節：泡泡出現時先收起字卡下方膠囊（不重複）；字卡第一次提示時卡片自己輕翻一下、左右晃一下（flashDemo，尊重減少動態效果）；深色模式「去單字表收藏」和泡泡「知道了」按鈕改深字，對比 7.06（原本白字約 2.5）。
+- 句型對話的 .ph-who 已經寫「你／對方」，看得懂，不另加人像圖示。
+- 測試：4 段 script 0 錯、dark_gen.py 無差異、0 pageerror。
+
 ### 推送狀態
 2026-12-01 已推上 GitHub（分支與 comms 信件）。

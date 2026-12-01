@@ -13972,6 +13972,24 @@ html[data-theme="dark"] label:has(#fQuiz:checked) input{ accent-color:var(--bg);
 /* ---- 10. 收藏空狀態：大愛心，不是一行灰字 ---- */
 #favBody .empty{ color:var(--ink); font-size:14px; line-height:1.8; padding:36px 20px; }
 #favBody .empty::before{ content:"♡"; display:block; font-size:54px; line-height:1; margin-bottom:12px; color:#e0565b; }
+
+/* ---- 11. 配合 feature 的第一次使用提示（featureHints）---- */
+/* 泡泡出現時，字卡下方那顆說明膠囊先收起來，不要兩個講同一件事 */
+body:has(.hint-bub) #flashHint{ visibility:hidden; }
+/* 字卡第一次：卡片自己輕翻一下、再左右晃一下，示範「點翻面、滑動換卡」 */
+@media (prefers-reduced-motion:no-preference){
+  #flashcard.hint-flash .flashcard-inner{ animation:flashDemo 2.6s ease-in-out .3s 1; }
+}
+@keyframes flashDemo{
+  0%,100%{ transform:none; }
+  18%{ transform:rotateY(28deg); }
+  36%{ transform:none; }
+  52%{ transform:translateX(-14px) rotate(-1.5deg); }
+  68%{ transform:translateX(14px) rotate(1.5deg); }
+  82%{ transform:none; }
+}
+/* 深色模式：淺珊瑚色底上的白字對比不夠，改深字 */
+html[data-theme="dark"] :is(.empty-go, .hint-bub button){ color:var(--bg); }
 </style>
 </body>
 </html>
