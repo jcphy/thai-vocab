@@ -11,6 +11,8 @@
 - 音檔：新字的單字和例句在女聲、男聲 manifest 都已經有，不用新錄。
 - 容量：index.html gzip 638.6 KB → 755.2 KB（+116.6 KB），在 800 KB 上限內，但剩約 45 KB。
 - 測試：語法檢查 4 段 script 0 錯誤；Playwright iPhone 13 上新分類 Society、Adverbs 有卡片，ศาลพระภูมิ 卡片拼音、例句、冷知識正常，沒有頁面錯誤。
+- review 提示建議（1620 來信）也一起處理：只寫「來自英文 X」的 4 筆（แพนทรี、โรลออน、ไมเกรน、พลาสเตอร์）刪掉，和先前刪的 โซฟา 等一致；แอร์、ลิฟต์ 改寫成有內容的說明；กำลัง、ขา、หัวเราะ 放回改寫過的用法提示。
+- 和 origin/main f75b1035 試合併：只有 status/content.md 是 modify/delete 衝突（main 刪了 status/），保留 main 的刪除即可；index.html 自動合併。合併結果 gzip 646.3 KB → 763.0 KB，iPhone 13 測試同上通過（空提示按鈕已被 feature 隱藏）。
 - 已知：VOCAB 裡 ว่ายน้ำ、ร้องเพลง、ทำอาหาร、ไก่、หมู 各出現兩次，是舊資料（不同分類），這輪沒動。
 
 ## 2026-12-01：分支 `agent/content/ue-fix`（疊在 trim-hints 上）
