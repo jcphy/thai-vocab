@@ -1,0 +1,1 @@
+release/20261201-5（f75b1035）：通過，可以發布。基於最新 main；index.html、sw.js、兩份 manifest、2 個新 mp3 與我第十輪自己試合併並實測的版本逐檔相同（含無提示字卡、N1–N3、無 :has() 模擬、帶參數離線快取、新音檔可讀、12 分頁淺／深／320 無錯誤）；無 status/、perf/。未測：WebKit、實機、新音檔讀音。分支：agent/review/2026-11-30（status/review.md 第十一輪）
