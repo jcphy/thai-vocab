@@ -6414,14 +6414,14 @@ function renderReference(){
       <div class="roman">${v.roman}</div>
       <div class="eng">${v.eng}</div>
       ${v.note && !numDig(v) ? `<div class="note${v.cat === "Numbers" ? " num" : ""}">${v.note}</div>` : ""}
-      <div class="tip" id="tip-${i}">${v.tip}</div>
+      ${v.tip ? `<div class="tip" id="tip-${i}">${v.tip}</div>` : ""}
       <div class="example" id="example-${i}">
         <div class="ex-head"><div class="ex-thai">${exTh(v.ex)}</div><button class="word-say ex-say" type="button" aria-label="唸例句" title="唸例句">${ART.ui("speaker", "ico")}</button></div>
         <div class="ex-roman">${exRo(v.ex)}</div>
         <div class="ex-en">${v.ex.en}</div>
       </div>
       <div class="card-actions">
-        <button class="icon-btn tip-btn">💡 提示</button>
+        ${v.tip ? '<button class="icon-btn tip-btn">💡 提示</button>' : ""}
         <button class="icon-btn example-btn">📝 例句</button>
         <button class="icon-btn fav-btn${FAV.has(v.thai) ? " on" : ""}">${favLbl(FAV.has(v.thai))}</button>
         ${v.fact ? '<button class="icon-btn fact-btn">🧠 冷知識</button>' : ""}
@@ -6429,7 +6429,7 @@ function renderReference(){
       ${v.fact ? `<div class="fact">${factHTML(v.fact)}</div>` : ""}
     `;
     card.querySelector(".word-say").onclick = e => { e.stopPropagation(); speak(v.thai); };
-    card.querySelector(".tip-btn").onclick = () => {
+    if(v.tip) card.querySelector(".tip-btn").onclick = () => {
       card.querySelector(".tip").classList.toggle("show");
     };
     card.querySelector(".example-btn").onclick = () => {
@@ -6517,7 +6517,7 @@ function renderFlashcard(){
     document.getElementById("flashEng").textContent = v.eng;
     document.getElementById("flashNote").textContent = numDig(v) ? "" : (v.note || "");
     document.getElementById("flashNote").classList.toggle("num", v.cat === "Numbers");
-    document.getElementById("flashTip").textContent = v.tip;
+    document.getElementById("flashTip").textContent = v.tip || "";
     document.getElementById("flashExThai").textContent = exTh(v.ex);
     document.getElementById("flashExRoman").textContent = exRo(v.ex);
     document.getElementById("flashExEn").textContent = v.ex.en;
@@ -13750,7 +13750,7 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
   background:var(--hb-bg); color:var(--hb-ink); font-size:14px; line-height:1.5; box-shadow:0 6px 24px rgba(0,0,0,.22);
   display:flex; align-items:center; gap:10px; animation:hbIn .18s ease-out; }
 .hint-bub::after{ content:""; position:absolute; left:var(--ax, 50%); width:12px; height:12px; background:inherit; transform:translateX(-50%) rotate(45deg); border-radius:2px; }
-.hint-bub.below::after{ top:-5px; } .hint-bub.above::after{ bottom:-5px; }
+.hint-bub.below::after{ top:-5px; } .hint-bub.above::after{ bottom:-5px; } .hint-bub.inside::after{ display:none; }
 .hint-bub button{ flex:none; border:0; border-radius:999px; padding:6px 12px; min-height:32px; font:inherit; font-size:13px; font-weight:700;
   background:var(--accent); color:#fff; cursor:pointer; }
 @keyframes hbIn{ from{ opacity:0; translate:0 4px; } }
@@ -13794,9 +13794,10 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
     get(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ return {}; } },
     set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
   };
+  const qs = sel => { try{ return document.querySelector(sel); }catch(e){ return null; } };   // 舊版 iOS 不支援 :has()，選擇器出錯時當作找不到
   const vis = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
   const HINTS = [
-    {k:"flash", t:"點卡片放大，再點一下翻面；左右滑動換卡", target:"#flashcard", area:"#flashcard", q:"#flashProgress", qIn:true,
+    {k:"flash", t:"點卡片放大，再點一下翻面；左右滑動換卡", target:"#flashcard", inBottom:true, area:"#flashcard", q:"#flashProgress", qIn:true,
       seen(){ const h = document.getElementById("flashHint"); if(h) h.style.display = "none"; }},
     {k:"phrase", t:"點這些詞，替換上面句型的空格", target:".ph-pat .ph-slots", flash:".ph-pat .ph-tpl", area:".ph-slots", q:"#phBody h3.ph-h:has(+ .ph-pats)", qIn:true},
     {k:"alpha", t:"點字母聽發音、練習描寫", target:"#alBody .al-grid:not(.vow) .al-tile", area:".al-grid", q:"#alBody .al-legend:has(+ .al-grid:not(.vow))", qIn:true},
@@ -13811,12 +13812,13 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
   }
   function place(){
     if(!bub || !cur) return;
-    const el = document.querySelector(cur.target);
+    const el = qs(cur.target);
     if(!vis(el)){ hide(false); return; }
     const r = el.getBoundingClientRect(), bw = bub.offsetWidth, bh = bub.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const navH = (document.getElementById("appNav") || {}).offsetHeight || 0;
     let top, cls;
-    if(r.bottom + bh + 14 < vh - navH - 8){ top = r.bottom + 10; cls = "below"; }
+    if(cur.inBottom && r.height > bh + 40){ top = Math.max(r.top + 12, Math.min(r.bottom, vh - navH - 8) - bh - 12); cls = "inside"; }   // 字卡：放在卡片下緣內側，不蓋住卡片下面的按鈕
+    else if(r.bottom + bh + 14 < vh - navH - 8){ top = r.bottom + 10; cls = "below"; }
     else if(r.top - bh - 14 > 8){ top = r.top - bh - 10; cls = "above"; }
     else { top = Math.max(8, Math.min(r.top + 12, vh - navH - bh - 8)); cls = "inside"; }
     const cx = r.left + Math.min(r.width, 160) / 2;
@@ -13832,7 +13834,7 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
   }
   function show(h, force){
     hide(false);
-    const el = document.querySelector(h.target); if(!vis(el)) return false;
+    const el = qs(h.target); if(!vis(el)) return false;
     if(force && !inView(el)) el.scrollIntoView({block:"center"});
     cur = h;
     bub = document.createElement("div");
@@ -13842,12 +13844,12 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
     bub.lastChild.addEventListener("click", ev => { ev.stopPropagation(); hide(true); });
     document.body.appendChild(bub);
     place();
-    const f = document.querySelector(h.flash || h.target);
+    const f = qs(h.flash || h.target);
     if(f){ f.classList.remove("hint-flash"); void f.offsetWidth; f.classList.add("hint-flash"); flashed = f; setTimeout(() => { if(flashed === f){ f.classList.remove("hint-flash"); flashed = null; } }, 3000); }
     return true;
   }
   function addQ(h){
-    const a = document.querySelector(h.q); if(!a || !vis(a)) return;
+    const a = qs(h.q); if(!a || !vis(a)) return;
     const host = h.qIn ? a : a.parentNode;
     if(host.querySelector(':scope > .hint-q[data-hint="' + h.k + '"]')) return;
     const b = document.createElement("button");
@@ -13860,14 +13862,14 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
     const seen = LS.get();
     HINTS.forEach(addQ);
     if(cur){ place(); return; }
-    for(const h of HINTS){ if(!seen[h.k] && inView(document.querySelector(h.target)) && show(h)) break; }
+    for(const h of HINTS){ if(!seen[h.k] && inView(qs(h.target)) && show(h)) break; }
   }
   const later = () => { if(!t) t = setTimeout(check, 250); };
   new MutationObserver(muts => { if(muts.some(m => !bub || !bub.contains(m.target))) later(); })
     .observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["style","class","hidden"]});
   document.addEventListener("click", e => {
     const q = e.target.closest(".hint-q");
-    if(q){ e.stopPropagation(); e.preventDefault(); const h = HINTS.find(x => x.k === q.dataset.hint); if(h){ if(cur === h) hide(false); else show(h, true); } return; }
+    if(q){ e.stopPropagation(); e.preventDefault(); const h = HINTS.find(x => x.k === q.dataset.hint); if(h){ if(cur === h) hide(true); else show(h, true); } return; }
   }, true);
   document.addEventListener("pointerdown", e => {
     if(!cur || (bub && bub.contains(e.target)) || e.target.closest(".hint-q")) return;
