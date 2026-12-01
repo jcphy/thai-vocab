@@ -9053,8 +9053,19 @@ function setVoice(v){
 /* 男聲時：句尾的女性語氣詞（คะ／ค่ะ）改成 ครับ，第一人稱（ฉัน／ดิฉัน）改成 ผม；羅馬拼音同步改 */
 function toMaleTh(s){ return String(s).replace(/(?<!โย)(คะ|ค่ะ)(?=$|[\s.,?!。？！])/g, "ครับ").replace(/ดิฉัน|ฉัน/g, "ผม"); }
 function toMaleRo(s){ return String(s).replace(/(^|\s)kh[âá](?=$|[\s.,?!])/g, "$1khráp").replace(/(^|[\s-])(dì-)?chǎn(?=$|[\s.,?!-])/g, "$1phǒm"); }
-function exTh(ex){ return VOICE === "m" ? toMaleTh(ex.th) : ex.th; }
-function exRo(ex){ return VOICE === "m" ? toMaleRo(ex.roman) : ex.roman; }
+/* 男聲轉換的例外（短文與單字例句共用）：這些句子在講解「ค่ะ／คะ／ดิฉัน」本身，或 ฉัน 是另一個意思（僧人用膳），要保留原文。
+   以整句泰文（去掉分詞空格）比對；短文改了這幾句時，這裡要一起改 */
+const KEEP_ORIG = new Set([
+  "ผู้ชายพูดสวัสดีครับผู้หญิงพูดสวัสดีค่ะ",
+  "คำลงท้ายเช่นครับและค่ะทำให้ประโยคสุภาพ",
+  "ผู้ชายใช้ครับผู้หญิงใช้ค่ะ",
+  "ผู้หญิงใช้คะเมื่อถามคำถาม",
+  "คำว่าผมใช้โดยผู้ชายและดิฉันใช้โดยผู้หญิงในโอกาสทางการ",
+  "เช่นคำว่ากินใช้ว่าเสวยกับพระมหากษัตริย์และฉันกับพระ"
+]);
+const keepOrigTh = th => KEEP_ORIG.has(String(th).replace(/\s+/g, ""));
+function exTh(ex){ return VOICE === "m" && !keepOrigTh(ex.th) ? toMaleTh(ex.th) : ex.th; }
+function exRo(ex){ return VOICE === "m" && !keepOrigTh(ex.th) ? toMaleRo(ex.roman) : ex.roman; }
 /* 切換聲音時，把已經顯示在畫面上的例句、單字卡、句型頁一起換成對應的語尾 */
 function refreshForVoice(){
   try{
@@ -14786,16 +14797,6 @@ const READ = (function(){
   let deck = [], di = 0, flipped = false, selTok = null;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  /* 男聲轉換的例外：這些句子在講解「ค่ะ／คะ／ดิฉัน」本身，或 ฉัน 是另一個意思（僧人用膳），要保留原文。
-     以整句泰文（去掉分詞空格）比對；短文改了這幾句時，這裡要一起改 */
-  const KEEP_ORIG = new Set([
-    "ผู้ชายพูดสวัสดีครับผู้หญิงพูดสวัสดีค่ะ",
-    "คำลงท้ายเช่นครับและค่ะทำให้ประโยคสุภาพ",
-    "ผู้ชายใช้ครับผู้หญิงใช้ค่ะ",
-    "ผู้หญิงใช้คะเมื่อถามคำถาม",
-    "คำว่าผมใช้โดยผู้ชายและดิฉันใช้โดยผู้หญิงในโอกาสทางการ",
-    "เช่นคำว่ากินใช้ว่าเสวยกับพระมหากษัตริย์และฉันกับพระ"
-  ]);
   const keepOrig = t => KEEP_ORIG.has(t.split(" ").map(x => x.split("|")[0]).join(""));
   const toks = t => { const m = VOICE === "m" && !keepOrig(t); return t.split(" ").map(x => { const p = x.split("|"); const f = p[2].charAt(0) === "·"; return {th:m ? toMaleTh(p[0]) : p[0], ro:m ? toMaleRo(p[1]) : p[1], zh: f ? p[2].slice(1) : p[2], fn:f}; }); };   // 男聲：ฉัน→ผม、ค่ะ／คะ→ครับ
   const rdTitle = s => VOICE === "m" ? toMaleTh(s) : s;
