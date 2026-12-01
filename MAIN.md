@@ -69,6 +69,7 @@ Playwright：容器內已有 Chromium（只有 Chromium，沒有 WebKit，所以
 - 不要動使用者在專案資料夾放的暫存、備份（`Backup/`、`*.zip`、`thai_vocab_before_fix_1127.html` 等）。
 
 ### 8. 目前狀態
+- 2026-12-01 16:00 發布 f75b1035：0a05a9e3 練習頁 → c434ca2f 泰文 logo → f75b1035（刪 488 提示＋feature 提示鈕修正、僧人 ฉัน、拼音 N1、sw.js 網址參數、ไข่ดาว 音檔）。音檔缺漏 0。
 - 2026-12-01 發布：88056f2f（design 少一點小字前半段）→ 5fb6aaef（完整版，含 feature 提示）。使用者授權：review 通過就可直接推上線。待 feature 處理 N1–N3。
 - 2026-11-30 17:42 發布：main = `2bd500f4`（= release/20261130，14 支分支＋移除開發檔，review 第三輪通過）。開發檔（status/、perf/、腳本、audio_list.json）只留在各角色分支，不進 main；之後整合時同樣在 release 分支最後一個 commit 移除。
 - 尚待：ขอไข่ดาวไม่สุกมาก 男女聲音檔（使用者執行腳本）；perf P2（sw.js 網址參數）；使用者 iPhone 實機確認。
