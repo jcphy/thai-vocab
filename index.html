@@ -13990,6 +13990,40 @@ body:has(.hint-bub) #flashHint{ visibility:hidden; }
 }
 /* 深色模式：淺珊瑚色底上的白字對比不夠，改深字 */
 html[data-theme="dark"] :is(.empty-go, .hint-bub button){ color:var(--bg); }
+
+/* ---- 12. 練習（單字測驗設定）：題型不要被「開始」蓋住（2026-12-01）----
+   問題：範圍 16 顆膠囊排成 7 行，題型被擠到第一屏底部，正好落在固定的「開始」鈕後面；
+   「開始」與導覽列只差 4px。做法：範圍分成「快速」與「主題」兩區並縮小主題膠囊，
+   「開始」改成有底色淡出的底部托盤、和導覽列拉開距離。只動 CSS。 */
+#quizBody > .qz-card:first-child .qz-chips{ gap:6px; }
+/* 「我的字」（今日複習、收藏）排第一行；下面是主題：全部、各單元、隨機單元；中間一條分隔線 */
+#quizBody > .qz-card:first-child .qz-chip[data-qa="due"]{ order:1; }
+#quizBody > .qz-card:first-child .qz-chip[data-qa="fav"]{ order:2; }
+#quizBody > .qz-card:first-child .qz-chip[data-qa="all"]{ order:4; }
+#quizBody > .qz-card:first-child .qz-chip[data-qa="rand"]{ order:7; }
+#quizBody > .qz-card:first-child .qz-chips::after{
+  content:""; order:3; flex-basis:100%; height:0; margin:4px 0 2px;
+  border-top:1px dashed color-mix(in srgb, var(--ink) 16%, transparent); }
+#quizBody > .qz-card:first-child .qz-chip[data-qa="grp"]{ order:5; }
+/* 主題膠囊（含全部、隨機）：外觀較小，點擊範圍仍是 44px（往上下各延伸 3px＋間距） */
+:root:root:root #quizBody > .qz-card:first-child .qz-chip:is([data-qa="grp"],[data-qa="all"],[data-qa="rand"]){
+  min-height:38px; padding:5px 11px; font-size:14px; position:relative; }
+#quizBody > .qz-card:first-child .qz-chip:is([data-qa="grp"],[data-qa="all"],[data-qa="rand"])::after{ content:""; position:absolute; inset:-3px 0; }
+#quizBody > .qz-card:first-child .qz-chip small{ font-size:12px; font-variant-numeric:tabular-nums; }
+@media (max-width:374px){
+  :root:root:root #quizBody > .qz-card:first-child .qz-chip:is([data-qa="grp"],[data-qa="all"],[data-qa="rand"]){ padding:5px 9px; font-size:13px; } }
+#quizBody > .qz-card{ padding:14px 14px 15px; margin-bottom:12px; }
+#quizBody > .qz-card .qz-h{ margin-bottom:9px; }
+
+/* 「開始」改成靠右的膠囊鈕：仍固定在導覽列上方，但只佔右邊，左邊的選項看得到也點得到；
+   和導覽列拉開 12px。字母測驗設定頁同樣處理。 */
+:root:root:root :is(#quizBody, body:not(.qz-full) #alBody) > .qz-go{
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  width:fit-content; min-width:148px; margin:4px 0 0 auto; padding:0 26px; min-height:52px; border-radius:999px; }
+:root:root:root :is(#quizBody, body:not(.qz-full) #alBody) > .qz-go::after{ content:"→"; margin-left:6px; font-weight:600; }
+:root:root:root #quizBody > .qz-go{ bottom:calc(var(--navh) + 20px + env(safe-area-inset-bottom)); }
+@media (min-height:600px){ :root:root:root body:not(.qz-full) #alBody > .qz-go{ bottom:calc(var(--navh) + 20px + env(safe-area-inset-bottom)); } }
+@media (min-width:900px){ :root:root:root #quizBody > .qz-go, :root:root:root body:not(.qz-full) #alBody > .qz-go{ bottom:16px; } }
 </style>
 </body>
 </html>
