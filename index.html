@@ -1923,8 +1923,8 @@ body[data-pg="flash"] #toTop{ display:none !important; }
         <button data-mode="both">英泰並列</button>
       </div>
     </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">點選地圖上的任一車站，即可聆聽發音並查看例句；拖曳平移、滾輪或雙指縮放。此為示意圖，非實際比例。路線： <b class="ln-text-sukhumvit">BTS Sukhumvit</b> · <b class="ln-text-silom">BTS Silom</b> · <b class="ln-text-blue">MRT Blue</b> · <b class="ln-text-arl">Airport Rail Link</b>. 虛線＝步行連通道。其他路線（Purple、Yellow、Pink、Gold…）未顯示。</div>
-    <div id="mapInfo" class="word-card" style="margin-bottom:10px"><div class="eng">請在地圖上點選一個車站。</div></div>
+    <div class="map-legend"><b class="ln-text-sukhumvit">BTS Sukhumvit</b><b class="ln-text-silom">BTS Silom</b><b class="ln-text-blue">MRT Blue</b><b class="ln-text-arl">Airport Rail Link</b><span class="lg-walk">步行連通</span><span class="lg-info">示意圖，不按比例；其他路線未畫出</span></div>
+    <div id="mapInfo" class="word-card" style="margin-bottom:10px"><div class="tap-empty">點任一車站，聽站名發音、看問路例句</div></div>
     <div class="tv-map" id="mapScroll">
       <svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
         <g id="mapV"><g id="mapG" transform="translate(190,10)"></g></g>
@@ -1981,7 +1981,7 @@ body[data-pg="flash"] #toTop{ display:none !important; }
         <div class="rg-tip" id="rgTip"></div>
         <div class="rg-zoom"><button id="rgZin" aria-label="放大">＋</button><button id="rgZout" aria-label="縮小">－</button><button id="rgZfit" aria-label="重設">⤢</button></div>
       </div>
-      <div id="rgInfo" class="rg-info">點地圖上的省份看介紹</div>
+      <div id="rgInfo" class="rg-info"><div class="tap-empty">點地圖上的省份看介紹</div></div>
     </div>
   </div>
 
@@ -1990,19 +1990,15 @@ body[data-pg="flash"] #toTop{ display:none !important; }
   <div id="quizView" style="display:none;"><div id="quizBody"></div></div>
   <div id="setView" style="display:none;"><div id="setBody"><div class="set-h"><span class="ico-w" id="setHIc"></span><b>設定</b></div>
 <div class="set-sec"><b>語速</b>
-      <div class="set-seg" id="setSpeed"><button data-s="1.2">1.2x</button><button data-s="1">1x</button><button data-s="0.8">0.8x</button></div>
-      <div class="set-note">1x 是原本的速度；1.2x 較快、0.8x 較慢。音檔和手機內建語音都適用。</div></div>
+      <div class="set-seg" id="setSpeed"><button data-s="1.2"><span class="sb-ic" aria-hidden="true">🐇</span>1.2x</button><button data-s="1">1x</button><button data-s="0.8"><span class="sb-ic" aria-hidden="true">🐢</span>0.8x</button></div></div>
     <div class="set-sec"><b>外觀</b>
-      <div class="set-seg" id="setTheme"><button data-th="auto">跟隨系統</button><button data-th="light">淺色</button><button data-th="dark">深色</button></div>
-      <div class="set-note">深色模式的背景是偏暖的深咖啡灰，不是純黑，晚上看比較不刺眼。「跟隨系統」會依手機的深色／淺色設定自動切換。</div></div>
+      <div class="set-seg" id="setTheme"><button data-th="auto"><i class="sw sw-auto" aria-hidden="true"></i>跟隨手機</button><button data-th="light"><i class="sw sw-light" aria-hidden="true"></i>淺色</button><button data-th="dark"><i class="sw sw-dark" aria-hidden="true"></i>深色</button></div></div>
     <div class="set-sec"><b>自動播放</b>
-      <div class="set-seg" id="setAutoEx"><button data-x="1">唸例句</button><button data-x="0">只唸單字</button></div>
-      <div class="set-note">開啟時，單字表和字卡的自動播放會先唸一次單字、再唸一次例句：唸到單字時例句自動展開，換下一個字時自動收回。</div></div>
+      <div class="set-seg" id="setAutoEx"><button data-x="1">單字＋例句</button><button data-x="0">只唸單字</button></div></div>
     <div class="set-sec"><b>發音聲音</b>
-      <div class="set-seg" id="setVoice"><button data-v="f">女聲</button><button data-v="m">男聲</button></div>
-      <div class="set-note">男聲時，句尾的 คะ／ค่ะ 會自動改成 ครับ。</div></div>
+      <div class="set-seg" id="setVoice"><button data-v="f">女聲 <span class="th" lang="th">ค่ะ</span></button><button data-v="m">男聲 <span class="th" lang="th">ครับ</span></button></div></div>
     <div class="set-sec"><b>離線存取</b>
-      <div class="set-note" id="offNA" style="display:none">目前的開啟方式不支援離線存取。請用網站網址（https）開啟，再回來這裡下載音檔。</div>
+      <div class="set-note warn-card" id="offNA" style="display:none">目前的開啟方式不支援離線存取。請用網站網址（https）開啟，再回來這裡下載音檔。</div>
   <div class="off-wrap" id="offWrap" hidden>
     <button id="offBtn" type="button">離線使用</button>
     <div id="offPanel">
@@ -2011,7 +2007,7 @@ body[data-pg="flash"] #toTop{ display:none !important; }
       <button class="pri" id="offDlCur" type="button"></button>
       <button id="offDlAll" type="button">下載女聲＋男聲</button>
       <button id="offClear" type="button">清除離線音檔</button>
-      <div style="color:var(--muted);font-size:12px;margin-top:8px">建議在 Wi-Fi 下載，並用「分享 → 加入主畫面」開啟，離線時比較不會被 iOS 清掉。沒下載過的音檔，離線時不會有聲音。</div>
+      <div class="warn-card">沒下載過的音檔，離線時沒有聲音。建議連 Wi-Fi 下載，並用「分享 → 加入主畫面」開啟，iPhone 比較不會清掉。</div>
     </div>
   </div>
     </div>
@@ -13739,6 +13735,96 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   :is(.td-go,.td-row,.td-w,.rd-item,.cu-w,.qz-go,.qz-opt,.qz-chip,.cat-btn,.rd-rand,.auto-btn,.scope-btn,.icon-btn,.word-say){ transition:scale .12s ease, background-color .18s ease; }
   :is(.td-go,.td-row,.td-w,.rd-item,.cu-w,.qz-go,.qz-opt,.qz-chip,.cat-btn,.rd-rand,.auto-btn,.scope-btn,.icon-btn,.word-say):active:not(:disabled){ scale:.975; }
 }
+</style>
+<style id="designHints">
+/* ===== 設計角色維護：少一點小字（2026-12-01）=====
+   原則：能用外觀說清楚的就不寫字；非留不可的說明統一成 ⓘ 說明列（13px、對比 ≥ 4.5）；
+   會讓人掉資料或沒聲音的提醒用黃色提醒卡。dark_gen.py 不處理這段，深色值直接寫在這裡。 */
+:root{ --note-ink:#5f5347; --warn-bg:#fff5d6; --warn-bd:#ecd38a; --warn-ink:#574305; --tap-ic:#c96f3b; }
+html[data-theme="dark"]{ --note-ink:#cfc5ba; --warn-bg:#382f1e; --warn-bd:#6e5b2d; --warn-ink:#f3e4bb; --tap-ic:#e59a6a; }
+
+/* ---- 1. ⓘ 說明列：留下來的說明一律這個樣子 ---- */
+:root :is(.set-note,.qz-note:not([style]),.td-note){ font-size:13px; line-height:1.6; color:var(--note-ink); }
+:root :is(.set-note,.qz-note:not([style])):not(.warn-card):not(:empty)::before{
+  content:"ⓘ"; display:inline-block; margin-right:5px; font-weight:700; color:var(--accent); }
+
+/* ---- 2. 黃色提醒卡：資料可能被清掉、離線沒聲音 ---- */
+:root .warn-card, :root .set-sec:has(#bkOut) .set-note{
+  display:block; margin-top:10px; padding:10px 12px 10px 38px; position:relative;
+  background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:var(--r-sm,12px);
+  color:var(--warn-ink); font-size:13px; line-height:1.6; }
+:root .warn-card::before, :root .set-sec:has(#bkOut) .set-note::before{
+  content:"!"; position:absolute; left:11px; top:10px; width:19px; height:19px; border-radius:50%;
+  background:var(--warn-ink); color:var(--warn-bg); font:700 13px/19px system-ui, sans-serif; text-align:center; margin:0; }
+
+/* ---- 3. 設定頁：按鈕自己說明 ---- */
+#setBody .set-seg button{ display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+#setBody .sb-ic{ font-size:15px; line-height:1; }
+#setBody .set-seg .th{ font-size:14px; opacity:.85; }
+#setBody .sw{ width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.18); flex:none; }
+#setBody .sw-light{ background:#faf7f2; }
+#setBody .sw-dark{ background:#2a2420; }
+#setBody .sw-auto{ background:linear-gradient(135deg,#faf7f2 50%,#2a2420 50%); }
+html[data-theme="dark"] #setBody .sw{ border-color:rgba(255,255,255,.3); }
+
+/* ---- 4. 「點這裡」的空狀態：手指圖示＋一句話 ---- */
+:root .tap-empty, :root #rgInfo .rg-count{
+  display:flex; align-items:center; gap:10px; padding:4px 2px; margin:0;
+  color:var(--ink); font-size:14px; line-height:1.5; }
+:root .tap-empty::before, :root #rgInfo .rg-count::before{
+  content:"👆"; flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+  background:color-mix(in srgb, var(--tap-ic) 16%, transparent); font-size:18px; }
+@media (prefers-reduced-motion:no-preference){
+  :root .tap-empty::before, :root #rgInfo .rg-count::before{ animation:hintNudge 2.4s ease-in-out 3; } }
+@keyframes hintNudge{ 0%,60%,100%{ translate:0 0; } 70%{ translate:0 -3px; } 80%{ translate:0 1px; } }
+
+/* ---- 5. 路線圖圖例：顏色就是說明 ---- */
+.map-legend{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:0 2px 10px; font-size:13px; }
+.map-legend b{ display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+.map-legend b::before{ content:""; width:16px; height:4px; border-radius:2px; background:currentColor; }
+.map-legend .lg-walk{ display:inline-flex; align-items:center; gap:6px; color:var(--note-ink); }
+.map-legend .lg-walk::before{ content:""; width:16px; border-top:2px dashed currentColor; }
+.map-legend .lg-info{ flex-basis:100%; color:var(--note-ink); }
+.map-legend .lg-info::before{ content:"ⓘ"; margin-right:5px; font-weight:700; color:var(--accent); }
+
+/* ---- 6. 字卡：用小膠囊取代一長句說明（只在第一張出現，沿用原本的邏輯） ---- */
+#flashHint{ font-size:0 !important; margin-top:14px; }
+#flashHint::before{ content:"⤢ 點卡片放大"; }
+#flashWrap.focus #flashHint::before{ content:"⟲ 點一下翻面　⇆ 滑動換卡"; }
+#flashHint::before, :root .rd-hint{
+  display:inline-block; padding:5px 12px; border-radius:999px; font-size:13px; line-height:1.4;
+  background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--note-ink); }
+:root .rd-hint::before{ content:"⟲ "; }
+/* 全螢幕字卡正面右下角固定一個翻面記號 */
+#flashWrap.focus .flash-front::after{
+  content:"⟲"; position:absolute; right:14px; bottom:12px; width:30px; height:30px; border-radius:50%;
+  display:grid; place-items:center; font-size:16px; color:var(--note-ink);
+  background:color-mix(in srgb, var(--ink) 6%, transparent); pointer-events:none; }
+
+/* ---- 7. 字體對照：招牌本身有翻面記號，標題旁不再寫說明 ---- */
+:root .ph-h:has(+ .al-signs) > span{ display:none; }
+:root .al-sign{ position:relative; }
+:root .al-sign::after{
+  content:"⟲"; position:absolute; right:6px; top:5px; font-size:12px; line-height:1; opacity:.6; pointer-events:none; }
+:root label:has(#fQuiz){ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; min-height:36px;
+  border-radius:999px; border:1px solid var(--border); background:var(--surface,var(--card)); font-size:13px; cursor:pointer; }
+:root label:has(#fQuiz:checked){ background:var(--accent); border-color:var(--accent); color:#fff; }
+:root label:has(#fQuiz) input{ accent-color:#fff; margin:0; }
+
+/* ---- 8. 母音圖例：「◌」說明併進圖例，和短／長母音同一列同一個樣子 ---- */
+:root .al-legend .al-hint, :root .al-hint{ font-size:13px; color:var(--note-ink); }
+
+/* ---- 9. 測驗題型：打勾方塊，一看就知道可以複選 ---- */
+:root .qz-chip[data-qa="mode"]{ display:inline-flex; align-items:center; gap:7px; }
+:root .qz-chip[data-qa="mode"]::before{
+  content:""; width:16px; height:16px; border-radius:5px; flex:none; box-sizing:border-box;
+  border:1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
+:root .qz-chip[data-qa="mode"].on::before{ content:"✓"; display:grid; place-items:center;
+  font-size:12px; font-weight:800; line-height:1; color:var(--accent); background:#fff; border-color:#fff; box-shadow:none; }
+
+/* ---- 10. 收藏空狀態：大愛心，不是一行灰字 ---- */
+#favBody .empty{ color:var(--ink); font-size:14px; line-height:1.8; padding:36px 20px; }
+#favBody .empty::before{ content:"♡"; display:block; font-size:54px; line-height:1; margin-bottom:12px; color:#e0565b; }
 </style>
 </body>
 </html>
