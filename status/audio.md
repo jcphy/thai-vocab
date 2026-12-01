@@ -1,5 +1,25 @@
 # audio（音訊）交接
 
+## 2026-12-01　補 ไข่ดาว 新句音檔、清掉暫緩清單
+
+分支：`agent/audio/missing-and-bad`（audio 與 feature/male-keep-original 都已併入 main）
+
+### 做了什麼
+- 處理 review 信（20261130-1725 覆驗通過與清暫緩清單）。
+- 刪除 `fix_check_hold.json`：male-keep-original 已在 main，3 句暫緩都不再需要。
+- 使用者已在 11/30 用 `make_audio.py` 產生 `ขอไข่ดาวไม่สุกมาก` 男女聲（`f916181fd2f7.mp3`）。兩檔可解碼，長度 2.26／2.21 秒，平均音量 -18／-19 dB，無 0.3 秒以上靜音。加入 `audio/`、`audio/m/`，兩份 manifest 各多 1 行（其他內容不變）。沒有人試聽過讀音。
+
+### 測試結果
+- `fix_check.py` 用 main 目前的 `index.html`（c434ca2）＋本分支的 manifest 與音檔：女聲可唸 7,672 句、缺 0；男聲 7,679 句、缺 0；暫緩 0；靜態檢查全 0。**通過。**（mp3 以 git 樹的檔名與大小模擬，只有新檔是真檔。）
+- Playwright iPhone 13（Chromium 模擬）在 main 版網頁用 `audioFor` 播新句，男女聲都播到結束，無頁面錯誤。
+
+### 還沒做的
+- 31 個壞檔重做候選等使用者挑選（`audio_agent/fix_work/pick.html`）；換檔前要先解決同名快取問題。
+- `เสื้อกั๊ก`（男）、`ตลาดอ.ต.ก.` 兩句待試聽。
+
+### 給其他角色的請求
+- main：整合本分支的新音檔與兩份 manifest（腳本與 status 照之前的做法不放進網站）。
+
 ## 2026-11-30　盤點缺漏與壞檔、準備修復腳本
 
 分支：`agent/audio/missing-and-bad`（基準 `origin/main` 762406ba）
