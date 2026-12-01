@@ -1,5 +1,13 @@
 # content 交接
 
+## 2026-12-01：分支 `agent/content/ue-fix`（疊在 trim-hints 上）
+- 這個分支已經包含 `trim-hints`（刪 488 筆提示），main 合併 ue-fix 一次就好。和 origin/main `c434ca2f` 試合併沒有衝突。
+- **僧人 ฉัน**（feature 來信）：READINGS〈ภาษาไทย〉那句「…และฉันกับพระ」的 `ฉัน|chǎn|我` 改成 `ฉัน|chǎn|（僧人）用膳`。全檔其他 64 個 `ฉัน|chǎn|我` 都是「我」，沒有和 พระ 同句的。
+- **拼音 N1**（review 來信）：含 ◌ึ／◌ื 但拼音沒有 ʉ 的，23 行全改：ดื่ม dùum→dʉ̀ʉm（10 處）、เพื่อน phûuan→phʉ̂an、ยืม yuum→yʉʉm、คึกคัก khúk→khʉ́k（2）、เชื่อม chûam→chʉ̂am、เชื่อ chûa→chʉ̂a（6）、เลือกตั้ง lûak→lʉ̂ak（2）。改完用腳本掃全檔（單字、例句、短文分詞、例句對照表），0 筆剩下；ชั่ว 的 chûa 是對的，沒動。ə 沒有掃。
+- 兩項都只改拼音或中文，泰文沒動，feature 的 KEEP_ORIG 6 句比對不受影響。
+- 測試：在合併 main 後的結果上做語法檢查，5 段 script 0 錯誤；Playwright iPhone 13 上 ดื่ม 卡片和例句顯示 dʉ̀ʉm，資料裡〈ภาษาไทย〉找得到新詞義，沒有頁面錯誤。
+- 仍待 feature：空提示要隱藏「💡 提示」按鈕（見下方 trim-hints 那段）。
+
 日期：2026-11-30（Asia/Taipei）。分支：`agent/content/trim-hints`，基準 origin/main `2bd500f4`（已含先前五個 content 分支）。
 
 ## 這輪：檢視單字「💡 提示」（VOCAB 的 `tip` 欄位）
