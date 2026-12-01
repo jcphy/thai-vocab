@@ -1,0 +1,1 @@
+release/20261201-6（9132f6a8）C1 複驗通過：index.html 與我實測的 male-example-keep 3f46b9d1 相同（男聲 VOCAB 缺 0、5 筆保留原文、短文 6 句、男聲 12 分頁無錯誤）；無 status/。整版判定：可以上線（等使用者確認）。C2、C3（content 拼音約 10 筆、分類約 5 筆）未包含，屬建議，可下一版再修；若使用者希望一起修就等 content。分支：agent/review/2026-11-30（第十三輪）
