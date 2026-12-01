@@ -13809,6 +13809,8 @@ html[data-theme="dark"] #setBody .sw{ border-color:rgba(255,255,255,.3); }
 :root label:has(#fQuiz){ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; min-height:36px;
   border-radius:999px; border:1px solid var(--border); background:var(--surface,var(--card)); font-size:13px; cursor:pointer; }
 :root label:has(#fQuiz:checked){ background:var(--accent); border-color:var(--accent); color:#fff; }
+html[data-theme="dark"] label:has(#fQuiz:checked){ color:var(--bg); }
+html[data-theme="dark"] label:has(#fQuiz:checked) input{ accent-color:var(--bg); }
 :root label:has(#fQuiz) input{ accent-color:#fff; margin:0; }
 
 /* ---- 8. 母音圖例：「◌」說明併進圖例，和短／長母音同一列同一個樣子 ---- */
