@@ -1,7 +1,14 @@
 # review（審核）交接 — 2026-11-30
 
 分支：`agent/review/2026-11-30`（基準 `origin/main` 762406ba）。只新增、更新本檔，沒有改 `index.html`、資料、音檔。
-**最新是「第十輪」（4 封驗收信：content、feature、perf、audio，全部通過）。** 其餘為紀錄。
+**最新是「第十一輪」（release/20261201-5，通過）。** 其餘為紀錄。
+
+## 第十一輪：release/20261201-5（f75b1035）：通過，可以發布
+
+日期：2026-12-01。這個分支基於最新 main（c434ca2f），已經包含 content/ue-fix、feature/tip-hint-fixes、audio/missing-and-bad，perf 只取了 c6dd664e（sw.js）。
+網站檔逐一比對：index.html、sw.js、兩份 manifest，以及 2 個新 mp3（用 blob hash 比對），都和我第十輪自己試合併、實測過的版本**完全相同**，所以第十輪的測試結果都適用：沒有提示的卡、N1 到 N3、模擬沒有 :has() 的情況、離線快取帶網址參數、新音檔可以讀取，還有 12 個分頁在淺色、深色和 320 寬都沒有錯誤。
+檔案清單裡沒有 status/ 和 perf/，ocr、icon、manifest、README 都和 main 相同。
+沒測：WebKit 和實機，也還沒有人試聽新音檔。
 
 ## 第十輪：4 封驗收信一起看：全部通過
 
