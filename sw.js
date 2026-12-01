@@ -7,10 +7,18 @@ const CORE = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "ico
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
+async function dropStalePages(){
+  const c = await caches.open(SHELL);
+  for(const r of await c.keys()){
+    const u = new URL(r.url), bare = u.origin + u.pathname;
+    if(r.url === INDEX_URL || ((bare === ROOT_URL || bare === INDEX_URL) && u.search)) await c.delete(r);
+  }
+}
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== AUDIO).map(k => caches.delete(k))))
     // 舊版 sw.js 會另外存一份 "index.html"，升級後它不再更新，刪掉以免離線時拿到舊版
-    .then(() => caches.open(SHELL)).then(c => c.delete(INDEX_URL))
+    // 舊版 sw.js 還會把帶參數的網址（"./?utm=…"）另存一份，也一併刪掉
+    .then(dropStalePages)
     .then(() => self.clients.claim()));
 });
 
@@ -43,15 +51,23 @@ async function audioFetch(req){
 
 // 網路很慢（有訊號但傳不動）時不要一直轉圈：有快取的話最多等 NET_WAIT，之後先用快取；網路回應到了仍會存起來，下次開就是新版
 const NET_WAIT = 3000;
+// 網頁的快取位置：同源的頁面導覽去掉網址參數（?utm=… 這類分享連結不另存一份）；
+// "index.html" 和 "./" 是同一個檔，一律存在 "./" 底下。只留一份，才不會有一份停在舊版。
+// 其他請求（例如 ocr/*.js?v=…）照原網址存取，參數代表版本，不能去掉。
+function pageKey(req){
+  const u = new URL(req.url);
+  const bare = u.origin + u.pathname;
+  if(bare === INDEX_URL) return ROOT_URL;
+  if(req.mode === "navigate" && u.origin === location.origin) return bare;
+  return req;
+}
 async function networkFirst(e){
   const req = e.request, cache = await caches.open(SHELL);
   const good = r => r.ok || r.type === "opaque";
-  // "index.html" 和 "./" 是同一個檔，一律存在 "./" 底下，只留一份，才不會有一份停在舊版
-  const key = req.url.split(/[?#]/)[0] === INDEX_URL ? ROOT_URL : req;
+  const key = pageKey(req);
   const net = fetch(req);
   e.waitUntil(net.then(r => good(r) ? cache.put(key, r.clone()) : null).catch(() => {}));
-  const hit = await cache.match(key, {ignoreSearch: req.mode === "navigate" || key === ROOT_URL}) ||
-    (req.mode === "navigate" ? await cache.match(ROOT_URL) : null);
+  const hit = await cache.match(key) || (req.mode === "navigate" ? await cache.match(ROOT_URL) : null);
   if(!hit) return net;
   return new Promise(resolve => {
     const timer = setTimeout(() => resolve(hit), NET_WAIT);
