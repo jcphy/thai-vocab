@@ -1,5 +1,5 @@
 // 離線快取：網頁本體「網路優先；失敗或超過 3 秒沒回應就先用快取」，音檔「快取優先」（iOS 需要支援 Range 請求，所以自己切片回應）
-const SHELL = "shell-v1", AUDIO = "audio-v1";
+const SHELL = "shell-v2", AUDIO = "audio-v1";
 // "./" 和 "index.html" 是同一個檔，只列 "./"，免得第一次安裝時把整個網頁多下載一次（index.html 的請求也存取 "./" 那一份）
 const ROOT_URL = new URL("./", location).href, INDEX_URL = new URL("index.html", location).href;
 const CORE = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
