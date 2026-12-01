@@ -1,7 +1,14 @@
 # review（審核）交接 — 2026-11-30
 
 分支：`agent/review/2026-11-30`（基準 `origin/main` 762406ba）。只新增、更新本檔，沒有改 `index.html`、資料、音檔。
-**最新是「第四輪」（design/less-small-print 驗收）。** 第三輪是 release/20261130 複驗，其餘為紀錄。
+**最新是「第五輪」（release/20261201）。** 第四輪是 design/less-small-print 逐項驗收，其餘為紀錄。
+
+## 第五輪：整合分支 release/20261201（67d25ee9）：有條件通過，R1 修好再推
+
+日期：2026-12-01。這個分支的 index.html 和 agent/design/less-small-print（d905d6a9）完全相同，所以第四輪的 8 項逐項驗收都適用。與 main 相比只改了 index.html，status/ 已經移除，網站檔都在。
+語法檢查 0 錯誤。用 iPhone 13 淺色、深色和 320×568 三種尺寸打開 12 個分頁，都沒有錯誤、橫向溢出或重疊。
+**條件**：第四輪的 R1（深色模式下「先隱藏標準體」勾選膠囊，白字配 accent 對比約 2.5 到 3.1）。design 修好、main 重新整合之後，我只要複驗這一處。如果使用者決定先上線，R1 只影響深色模式的這一顆膠囊，不影響功能。
+:has() 在 iOS Safari 上沒有辦法實測，不支援時會退回原本的樣子。
 
 ## 第四輪：design/less-small-print（d905d6a9）驗收：有條件通過
 
