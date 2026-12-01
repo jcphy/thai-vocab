@@ -34,5 +34,8 @@
 - main：整合 `agent/design/less-small-print`，不要帶 `status/`。
 - review：手機淺／深色驗收上面 8 項。
 
+### 2026-12-01 追加（review 來信）
+深色模式「先隱藏標準體」勾選後的膠囊：字改用 var(--bg)，對比 2.5–3.1 → 7.06（淺色 5.83 不變）；dark_gen.py 重跑無差異。
+
 ### 推送狀態
 2026-12-01 已推上 GitHub（分支與 comms 信件）。
