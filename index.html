@@ -6384,7 +6384,7 @@ function renderReference(){
   const view = document.getElementById("referenceView");
   const items = getFiltered();
   if(items.length === 0){
-    view.innerHTML = '<div class="empty">' + (currentCat === "__fav" && !currentSearch.trim() ? "還沒有收藏的單字。在單字卡或字卡上按愛心「收藏」就會加進來。" : "找不到符合的單字。") + '</div>';
+    view.innerHTML = '<div class="empty">' + (currentCat === "__fav" && !currentSearch.trim() ? '還沒有收藏的單字<span class="empty-sub">✗ 答錯的字也會自動收進來</span><button type="button" class="empty-go" data-gofav="1">去單字表收藏</button>' : "找不到符合的單字。") + '</div>';
     return;
   }
   view.innerHTML = "";
@@ -7619,8 +7619,8 @@ const TRAVEL = (function(){
     });
     $("travelSvg").innerHTML = s + stationSVG(m, P, nodes) + legs + pins + labs + top;
 
-    const hint = hidden ? `${hidden} 個名稱暫時收起，放大或把滑鼠移到圖釘上就會出現` : "滾輪或雙指縮放 · 拖曳平移 · 點數字圓圈展開";
-    if(hint !== lastHint){ $("tvHint").innerHTML = `<span>${esc(hint)}</span>`; lastHint = hint; }
+    const hint = hidden ? "" : "滾輪或雙指縮放 · 拖曳平移 · 點數字圓圈展開";
+    if(hint !== lastHint){ $("tvHint").innerHTML = hint ? `<span>${esc(hint)}</span>` : ""; lastHint = hint; }
     hoverCard(hot);
   }
 
@@ -7664,6 +7664,7 @@ const TRAVEL = (function(){
       ${n.sel ? `<circle cx="${x}" cy="${y}" r="${r+7}" fill="rgba(192,57,43,.14)" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3 3"/>` : ""}
       <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${n.sel?3.5:2.2}"/>
       <svg x="${(n.x - r*0.72).toFixed(1)}" y="${(n.y - r*0.72).toFixed(1)}" width="${(r*1.44).toFixed(1)}" height="${(r*1.44).toFixed(1)}" viewBox="0 0 64 64" pointer-events="none">${ART.placeInner(ART.placeKey(n.p.e))}</svg>
+      ${!n.box && !n.sel ? `<g class="tp-more" pointer-events="none" aria-label="名稱收起"><rect x="${(n.x + r*0.45).toFixed(1)}" y="${(n.y - r - 7).toFixed(1)}" width="20" height="14" rx="7" fill="#2b2420" stroke="#fff" stroke-width="1.5"/><text x="${(n.x + r*0.45 + 10).toFixed(1)}" y="${(n.y - r).toFixed(1)}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">+1</text></g>` : ""}
     </g>`;
   }
 
@@ -8372,7 +8373,7 @@ const PHR = (function(){
   function lineHTML(l){
     const th = thOf(l.th, null, l.who), ro = roOf(l.ro, null, l.who), them = l.who === "them";
     return `<div class="ph-line ${them ? "them" : "me"}">
-      <div class="ph-who">${them ? "對方" : "你"}</div>
+      <div class="ph-who"${them ? ' title="對方：店員、司機或櫃台人員"' : ""}>${them ? "對方" : "你"}</div>
       <div class="ph-bub">
         <button class="ph-say" data-say="${esc(th)}" aria-label="唸出來">🔊</button>
         <div class="ph-txt">
@@ -8386,8 +8387,8 @@ const PHR = (function(){
   }
 
   function sceneHTML(sc, onlyLines){
-    return `${sc.pats.length && !onlyLines ? `<h3 class="ph-h">句型練習 <span>點下方的詞替換空格</span></h3><div class="ph-pats">${sc.pats.map((_, i) => patCard(sc, i)).join("")}</div>` : ""}
-      <h3 class="ph-h">常用對話 <span>「對方」是店員、司機或櫃台人員可能會說的話</span></h3>
+    return `${sc.pats.length && !onlyLines ? `<h3 class="ph-h">句型練習</h3><div class="ph-pats">${sc.pats.map((_, i) => patCard(sc, i)).join("")}</div>` : ""}
+      <h3 class="ph-h">常用對話</h3>
       <div class="ph-lines">${(onlyLines || sc.lines).map(lineHTML).join("")}</div>`;
   }
 
@@ -8737,10 +8738,10 @@ const ALPHA = (function(){
     if(tab === "cons"){
       const list = CONSONANTS.filter(c => (clsFilter === "all" || c[4] === clsFilter) && (showRare || !RARE.has(c[0])));
       navCons = list.map(c => c[0]);
-      body.innerHTML = `<div class="al-legend">${Object.keys(CLS).map(k => `<span><i style="background:${CLS[k].c}"></i>${CLS[k].zh}</span>`).join("")}<span class="al-hint">點字母看發音與描寫練習</span></div>
+      body.innerHTML = `<div class="al-legend">${Object.keys(CLS).map(k => `<span><i style="background:${CLS[k].c}"></i>${CLS[k].zh}</span>`).join("")}</div>
         <div class="al-grid">${list.map(c => `<button class="al-tile" data-k="${esc(c[0])}" style="--cc:${CLS[c[4]].c};--cb:${CLS[c[4]].bg}"><span class="al-ch">${c[0]}</span><span class="al-nm">${esc(c[1].split(" ")[1])}</span><span class="al-ro">${esc(c[5])}</span>${RARE.has(c[0]) ? '<span class="al-tag">已不用</span>' : ""}</button>`).join("")}</div>`;
     } else if(tab === "vow"){
-      body.innerHTML = `<div class="al-legend"><span><i style="background:#c99a3d"></i>短母音</span><span><i style="background:#7a5aa8"></i>長母音</span><span class="al-hint">◌ 代表子音的位置</span></div>
+      body.innerHTML = `<div class="al-legend"><span><i style="background:#c99a3d"></i>短母音</span><span><i style="background:#7a5aa8"></i>長母音</span><span class="al-hint">◌ = 子音</span></div>
         <div class="al-grid vow">${VOWELS.map((v, i) => `<button class="al-tile vt ${v[3]}" data-v="${i}"><span class="al-ch">${esc(v[0])}</span><span class="al-ro">${esc(v[2])}</span></button>`).join("")}</div>`;
     } else if(tab === "quiz"){
       aqRender();
@@ -8770,7 +8771,7 @@ const ALPHA = (function(){
     return `<p class="al-p">泰文課本和公文用的是<b>有頭體</b>（ตัวมีหัว）：每個字都有一個小圓圈。招牌、包裝和廣告則很常用<b>無頭體</b>（ตัวไม่มีหัว）：圓圈被拿掉，筆畫也簡化，看起來有點像拉丁字母。認得兩種寫法，在路上看招牌就輕鬆多了。</p>
       <div class="al-fchips">${FONT_STYLES.map(x => `<button class="cat-btn${x.id === fStyle ? " active" : ""}" data-fs="${x.id}"><span style="font-family:${fFam(x)};font-weight:${x.w}">กขค</span> ${x.zh}</button>`).join("")}</div>
       <div class="al-sub" style="margin:-4px 0 10px">${esc(st.zh)}：${esc(st.note)}。</div>
-      <h3 class="ph-h">字母對照 <label class="ph-check" style="font-weight:400"><input type="checkbox" id="fQuiz"${fQuiz ? " checked" : ""}> 先隱藏標準體（點一下翻開）</label></h3>
+      <h3 class="ph-h">字母對照 <label class="ph-check" style="font-weight:400"><input type="checkbox" id="fQuiz"${fQuiz ? " checked" : ""}> 遮住答案</label></h3>
       <div class="al-fgrid">${CONSONANTS.filter(c => !["ฃ","ฅ"].includes(c[0])).map(c => `<button class="al-ftile${fQuiz ? " quiz" : ""}" data-fk="${c[0]}"><span class="al-fbig" style="font-family:${fFam(st)};font-weight:${st.w}">${c[0]}</span><span class="al-fstd">${c[0]}</span></button>`).join("")}</div>
       <h3 class="ph-h">看招牌認字 <span>點招牌看標準寫法、念法和意思</span></h3>
       <div class="al-signs">${SIGNS.map((g, i) => { const s2 = fs(g[3]); return `<button class="al-sign" data-sg="${i}" style="background:${g[4]};color:${g[5]};${g[4] === "#fff" ? "border-color:" + g[5] + ";" : ""}"><span class="al-sign-t" style="font-family:${fFam(s2)};font-weight:${s2.w}">${esc(g[0])}</span><span class="al-sign-a"><b>${esc(g[0])}</b><i>${esc(g[1])}</i>${esc(g[2])}</span></button>`; }).join("")}</div>`;
@@ -9362,12 +9363,12 @@ const ALPHA = (function(){
       const n = AQ.mode === "tone" ? 0 : aqItems().length;
       const cats = AQ.mode === "tone" ? [["l","低類"],["m","中類"],["h","高類"],["a","混合"]] : AQ_CATS;
       body.innerHTML = `<div class="qz-card"><p class="qz-h">範圍</p><div class="qz-chips">${cats.map(c => `<button class="qz-chip${AQ.cat === c[0] ? " on" : ""}" data-aq="cat" data-id="${c[0]}">${c[1]}</button>`).join("")}</div></div>
-        <div class="qz-card"><p class="qz-h">題型</p><div class="qz-chips aq-modes">
-          <button class="qz-chip${AQ.mode === "listen" ? " on" : ""}" data-aq="mode" data-id="listen">聽音選字</button>
-          <button class="qz-chip${AQ.mode === "see" ? " on" : ""}" data-aq="mode" data-id="see">看字選音</button>
-          <button class="qz-chip${AQ.mode === "write" ? " on" : ""}" data-aq="mode" data-id="write">聽音默寫</button>
-          <button class="qz-chip${AQ.mode === "tone" ? " on" : ""}" data-aq="mode" data-id="tone">聲調推導</button></div>
-          <div class="qz-note">${AQ.mode === "tone" ? "給你一個泰文字（都是單字庫或短文裡有的真字，答完會顯示意思），自己判斷子音類別、活死音節和聲調符號，選出會念哪個聲調；答完會顯示推導過程。每回 10 題。" : AQ.mode === "write" ? "聽發音，不看提示把字母手寫出來；子音寫完最後一筆會自動對答案（多數一筆，ญ ฐ ศ ษ ส 兩筆），也可以按「看答案」；對錯由字形辨識判定（模型以 Burapha-TH 資料集訓練）。母音寫完按「看答案」，對照後自己判定。寫錯的字會放上描寫筆順，照著描一次（可跳過），分數只算第一次。" : AQ.mode === "listen" ? "聽發音，選出對應的字母（子音會唸「字母名＋例字」，例如 ขอ ไข่）。" : "看字母，選出它的唸法（子音選字母名的拼音，例如 khɔɔ）。"}${AQ.mode === "tone" ? "" : "這個範圍共 " + n + " 個，每回 10 題。"}</div></div>
+        <div class="qz-card"><p class="qz-h">題型<span class="qz-cnt">${AQ.mode === "tone" ? "" : n + " 字・"}10 題</span></p><div class="qz-chips aq-modes">
+          <button class="qz-chip${AQ.mode === "listen" ? " on" : ""}" data-aq="mode" data-id="listen"><span class="aq-mi" aria-hidden="true">🔊→ก</span>聽音選字</button>
+          <button class="qz-chip${AQ.mode === "see" ? " on" : ""}" data-aq="mode" data-id="see"><span class="aq-mi" aria-hidden="true">ก→🔊</span>看字選音</button>
+          <button class="qz-chip${AQ.mode === "write" ? " on" : ""}" data-aq="mode" data-id="write"><span class="aq-mi" aria-hidden="true">🔊→✍</span>聽音默寫</button>
+          <button class="qz-chip${AQ.mode === "tone" ? " on" : ""}" data-aq="mode" data-id="tone"><span class="aq-mi" aria-hidden="true">ก→˥˩</span>聲調推導</button></div>
+          ${AQ.mode === "tone" || AQ.mode === "write" ? `<div class="qz-note">${AQ.mode === "tone" ? "給你一個泰文字（都是單字庫或短文裡有的真字，答完會顯示意思），自己判斷子音類別、活死音節和聲調符號，選出會念哪個聲調；答完會顯示推導過程。" : AQ.mode === "write" ? "聽發音，不看提示把字母手寫出來；子音寫完最後一筆會自動對答案（多數一筆，ญ ฐ ศ ษ ส 兩筆），也可以按「看答案」；對錯由字形辨識判定（模型以 Burapha-TH 資料集訓練）。母音寫完按「看答案」，對照後自己判定。寫錯的字會放上描寫筆順，照著描一次（可跳過），分數只算第一次。" : ""}</div>` : ""}</div>
         <button class="qz-go" id="aqStart">開始</button>`;
       return;
     }
@@ -9384,7 +9385,7 @@ const ALPHA = (function(){
     const stem = tone
       ? `<div class="qz-th thai" style="font-size:72px">${esc(it.g)}</div><div class="qz-hint">判斷子音類別、活死音節與符號，選出聲調</div>`
       : listen
-      ? `<div><button class="qz-big-say" data-say="${esc(it.say)}" aria-label="播放">${ART.ui("speaker") || "🔊"}</button></div><div class="qz-hint">點喇叭可以再聽一次</div>`
+      ? `<div><button class="qz-big-say" data-say="${esc(it.say)}" aria-label="播放">${ART.ui("speaker") || "🔊"}</button></div><button type="button" class="qz-again" data-say="${esc(it.say)}">再聽一次</button>`
       : `<div class="qz-th thai" style="font-size:72px">${esc(it.g)}</div>`;
     const opts = q.opts.map((o, k) => `<button class="qz-opt${listen ? " th" : ""}" data-aq="opt" data-k="${k}"${tone && k === 4 ? ' style="grid-column:1/-1"' : ""}>${listen ? `<span class="thai">${esc(o.g)}</span>` : esc(o.snd)}</button>`).join("");
     body.innerHTML = head + `<div class="qz-card qz-q">${stem}</div><div class="qz-opts" id="aqOpts">${opts}</div><div id="aqFb"></div>`;
@@ -9817,7 +9818,7 @@ const REG = (function(){
     g.querySelectorAll("text").forEach(t => { t.dataset.show = ((filtered ? hit.has(t.dataset.th) : ANCHORS.has(t.dataset.th)) || t.dataset.th === selTh) ? "1" : "0"; t.dataset.hid = (filtered && !hit.has(t.dataset.th) && t.dataset.th !== selTh) ? "1" : ""; });
     applyView();
     const p = PROVINCES.find(x => x.th === selTh);
-    $("rgInfo").innerHTML = p ? card(p) : '<div class="rg-count">點地圖上的省份看介紹；可用上方的區域標籤只看某個區域。</div>';
+    $("rgInfo").innerHTML = p ? card(p) : '<div class="rg-count">點地圖上的省份看介紹</div>';
   }
   function fit(){
     let b = null;
@@ -11971,7 +11972,7 @@ const READ = (function(){
     const LV = {1:"初級", 2:"中級", 3:"高級"}, SUB = {1:"約 6 句", 2:"約 20 句以上", 3:"約 50 句"};
     const tabs = [1, 2, 3].map(lv => '<button data-lv="' + lv + '" class="' + (lv === lvTab ? "active" : "") + '">' + LV[lv] + '（' + READINGS.filter(r => r.lv === lv).length + '）</button>').join("");
     const items = READINGS.map((r, i) => r.lv === lvTab ? '<button class="rd-item" data-i="' + i + '"><span class="rd-ic">' + rdIcon(r) + '</span><span class="rd-tt"><b>' + esc(rdTitle(r.th)) + '</b><small>' + esc(rdRo(r.ro)) + '</small><span>' + esc(r.zh) + '　·　' + r.s.length + ' 句</span></span></button>' : "").join("");
-    $("rdBody").innerHTML = '<div class="rd-intro">用簡單的泰文，認識泰國的歷史、文化、飲食、節慶、交通與生活。依難度分成初級、中級、高級三個子頁面，由短到長慢慢讀。點文章裡的字可以看拼音與意思，也可以用字卡複習。</div>' +
+    $("rdBody").innerHTML = '<div class="rd-intro">用簡單的泰文，認識泰國的歷史、文化、飲食、節慶、交通與生活。</div>' +
       '<div class="mode-toggle rd-lvtabs" id="rdLvTabs">' + tabs + '</div><button class="rd-rand" id="rdRand">' + DICE + '隨機一篇</button>' +
       '<div class="rd-lv lv' + lvTab + '">' + LV[lvTab] + '　·　' + SUB[lvTab] + '</div><div class="rd-list">' + items + '</div>';
   }
@@ -12579,17 +12580,16 @@ const QUIZ = (function(){
       `<button class="qz-chip${S.rand ? " on" : ""}" data-qa="rand"><span class="ico-w">${ART.ui("shuffle")}</span>隨機單元</button>` +
       `<button class="qz-chip${S.due ? " on" : ""}" data-qa="due">今日複習<small>${dc}</small></button>` +
       `<button class="qz-chip${S.fav ? " on" : ""}" data-qa="fav"><span class="ico-w">${ART.ui("fav")}</span>收藏<small>${fc}</small></button>`;
-    const mChips = MODES.map(m => `<button class="qz-chip${S.modes.includes(m.id) ? " on" : ""}" data-qa="mode" data-id="${m.id}" title="${m.d}">${m.t}</button>`).join("");
+    const mChips = MODES.map(m => `<button class="qz-chip${S.modes.includes(m.id) ? " on" : ""}" data-qa="mode" data-id="${m.id}" title="${m.d}">${m.hard ? '<span class="qz-kb" aria-hidden="true">⌨</span>' : ""}${m.t}${m.hard ? `<span class="qz-bdg">分數×${m.pts / 10}</span>` : ""}</button>`).join("");
     const gmChips = GAMES.map(g => `<button class="qz-chip${S.game === g.id ? " on" : ""}" data-qa="game" data-id="${g.id}">${g.ic ? '<span class="ico-w">' + ART.ui(g.ic) + "</span>" : ""}${g.t}</button>`).join("");
     const bestKey = S.game, b = BEST[bestKey];
     body().innerHTML = `
       <div class="qz-card"><p class="qz-h">範圍</p><div class="qz-chips">${gChips}</div>
-        <div class="qz-note">${S.due ? (dc ? "今天有 " + dc + " 個字該複習（收藏與答錯的字）：答對會隔更久再出現，答錯就繼續留在今天。" : "今天沒有要複習的字，明天再來！") : S.fav && !fc ? "還沒有收藏的單字，到單字表或字卡按愛心「收藏」加入；答錯的字也會自動收進來。" : S.rand ? "每一局會隨機抽一個單元來考。" : S.fav ? "收藏範圍含手動收藏與答錯的字，共 " + n + " 個單字。" : "目前範圍共 " + n + " 個單字。"}</div></div>
-      <div class="qz-card"><p class="qz-h">題型（可複選，會隨機混出）</p><div class="qz-chips">${mChips}</div>
-        <div class="qz-note">拼寫、聽寫要用泰文鍵盤輸入，答對分數較高；用了「提示」分數減半。</div></div>
+        ${S.due && !dc ? '<div class="qz-note">今天沒有要複習的字，明天再來！</div>' : S.fav && !fc ? '<div class="qz-empty"><button type="button" class="empty-go" data-gofav="1">去單字表收藏</button></div>' : S.rand ? '<div class="qz-note">每一局會隨機抽一個單元來考。</div>' : ""}</div>
+      <div class="qz-card"><p class="qz-h">題型</p><div class="qz-chips">${mChips}</div></div>
       <div class="qz-card"><p class="qz-h">玩法</p><div class="qz-chips">${gmChips}</div>
-        <div class="qz-note">限時：時間內看你能答幾題。答對 +10～25 分，連對有加成。<br><label style="cursor:pointer"><input type="checkbox" id="qzRo" ${S.ro ? "checked" : ""}> 顯示羅馬拼音（泰→中、中→泰）</label></div></div>
-      <button class="qz-go" id="qzStart" ${n ? "" : "disabled"}>開始</button>
+        <label class="qz-ro-opt"><input type="checkbox" id="qzRo" ${S.ro ? "checked" : ""}> 顯示羅馬拼音（泰→中、中→泰）</label></div>
+      <button class="qz-go" id="qzStart" ${n ? "" : "disabled"}>${S.due && dc ? `開始複習<span class="qz-num">${dc}</span>` : "開始"}</button>
       <div class="qz-best">${b ? "這個玩法的最高分：" + b + " 分" : ""}</div>`;
   }
 
@@ -12720,7 +12720,7 @@ const QUIZ = (function(){
     }else if(q.m === "zh2th"){
       h = `<div class="qz-card qz-q">${tag}<div class="qz-zh">${escH(v.eng)}</div></div>` + optsHTML("th");
     }else if(q.m === "listen"){
-      h = `<div class="qz-card qz-q">${tag}<div><button class="qz-big-say" data-say="${escH(v.thai)}" aria-label="播放">${ART.ui("speaker") || "🔊"}</button></div><div class="qz-hint">點喇叭可以再聽一次</div></div>` + optsHTML("zh");
+      h = `<div class="qz-card qz-q">${tag}<div><button class="qz-big-say" data-say="${escH(v.thai)}" aria-label="播放">${ART.ui("speaker") || "🔊"}</button></div><button type="button" class="qz-again" data-say="${escH(v.thai)}">再聽一次</button></div>` + optsHTML("zh");
     }else if(q.m === "pic"){
       h = `<div class="qz-card qz-q">${tag}<div class="qz-art">${ART.food(v.thai, v.cat)}</div></div>` + optsHTML("th");
     }else{
@@ -12730,7 +12730,7 @@ const QUIZ = (function(){
         : `<div class="qz-zh">${escH(v.eng)}</div><div class="qz-hint">用泰文鍵盤打出這個字</div>`) +
         `<div id="qzHintLine" class="qz-hint"></div></div>
         <input id="qzIn" class="qz-in" lang="th" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <div class="qz-row"><button id="qzHint">提示</button><button id="qzSkip">不會</button><button class="pri" id="qzSubmit">送出</button></div>`;
+        <div class="qz-row"><button id="qzHint">提示（分數減半）</button><button id="qzSkip">不會</button><button class="pri" id="qzSubmit">送出</button></div>`;
     }
     h += `<div id="qzFb"></div>`;
     st.innerHTML = h;
@@ -12768,8 +12768,8 @@ const QUIZ = (function(){
     }else if(fb){
       fb.innerHTML = `<div class="qz-fb ${ok ? "ok" : "bad"}">${verdict}<div class="qz-key"><div class="qz-key-tx"><b class="thai">${escH(v.thai)}</b><div class="qz-ro">${escH(v.roman)}　<span class="qz-mean">${escH(v.eng)}</span></div>${!ok && typed ? `<div class="qz-ro">你打的：<span class="thai">${escH(typed)}</span></div>` : ""}</div><button class="qz-say" data-say="${escH(v.thai)}" aria-label="播放">🔊</button></div></div>` +
         (!ok && typing
-          ? `<div class="qz-prac"><div class="qz-hint">照著上面的答案打一次，才能繼續</div>
-              <input id="qzPr" class="qz-in" lang="th" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+          ? `<div class="qz-prac">
+              <input id="qzPr" class="qz-in" lang="th" type="text" placeholder="照著上面的答案打一次，才能繼續" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
              <div class="qz-row"><button id="qzPrSkip">跳過</button><button class="pri" id="qzNext" disabled>${last}</button></div>`
           : `<div class="qz-row qz-next"><button class="pri" id="qzNext">${last}</button></div>`);
     }
@@ -12852,7 +12852,8 @@ const QUIZ = (function(){
       <div class="qz-card qz-res"><div class="qz-h">${G.gm.t} 結算${isNew ? '<span class="qz-new">新紀錄</span>' : ""}</div>
         <div class="big">${G.score}<span style="font-size:18px"> 分</span></div>
         <div class="qz-stats"><div><b>${G.correct}</b>答對</div><div><b>${G.total}</b>作答題數</div><div><b>${acc}%</b>正確率</div></div>
-        <div class="qz-stats" style="grid-template-columns:repeat(2,1fr)"><div><b>${G.bestStreak}</b>最長連對</div><div><b>${Math.max(BEST[gid] || 0, G.score)}</b>此玩法最高分</div></div></div>
+        <div class="qz-stats" style="grid-template-columns:repeat(2,1fr)"><div><b>${G.bestStreak}</b>最長連對</div><div><b>${Math.max(BEST[gid] || 0, G.score)}</b>此玩法最高分</div></div>
+        ${G.gm.sec ? '<div class="qz-note qz-rule">答對一題 +10～25 分（題型越難越多），連對有加成；用了提示分數減半。</div>' : ""}</div>
       ${G.wrongs.length ? `<div class="qz-card qz-wl"><p class="qz-h">這次答錯的字（${G.wrongs.length}）</p>${wl}</div>` : (G.total ? `<div class="qz-card qz-res">全部答對，太強了！</div>` : "")}
       <div class="qz-row"><button class="pri" id="qzAgain">再玩一次</button>${G.wrongs.length ? `<button id="qzRetry">練習錯字</button>` : ""}<button id="qzBack">回設定</button></div>`;
     G.finished = {wrongs:G.wrongs.slice()};
@@ -12928,7 +12929,7 @@ const FAVPG = (function(){
     const rows = list.map(v => `<div class="fv-row" data-th="${esc(v.thai)}"><div class="fv-tx"><span class="fv-w"><b class="thai">${esc(v.thai)}</b><button class="fv-say word-say" title="唸單字"><span class="fv-ic">${ART.ui("speaker", "ico")}</span></button></span><small>${esc(v.roman)}</small><span>${esc(v.eng)}${ws.has(v.thai) ? ' <em style="font-style:normal;color:#c0392b;font-size:.8em;border:1px solid #e0b4ad;border-radius:8px;padding:0 5px">錯題</em>' : ""}</span></div><button class="fv-go" title="到單字表看這個字">查看</button><button class="fv-rm" title="${fs.has(v.thai) ? "取消收藏" : "移出"}">${fs.has(v.thai) ? '<span class="fv-ic">' + ART.ui("fav", "ico") + "</span>" : "✕"}</button></div>`).join("");
     $("favBody").innerHTML = `<div class="fv-head"><span class="ico-w">${ART.ui("fav")}</span><b>收藏</b><small>${list.length} 個</small></div>` + (list.length
       ? `<div class="fv-acts">${QUIZ.dueCount() ? `<button id="fvDue" class="pri">今日複習 ${QUIZ.dueCount()} 個</button>` : ""}<button id="fvQuiz">✎ 考收藏的單字（含答錯的）</button><button id="fvClear" class="warn">${sure ? "再按一次確認清空" : "清空收藏"}</button></div><div class="fv-list">${rows}</div>`
-      : `<div class="empty">還沒有收藏的單字。<br>在單字表或字卡按愛心「收藏」就會加進來，<br>測驗答錯的字也會自動收在這裡。</div>`);
+      : `<div class="empty">還沒有收藏的單字<span class="empty-sub">✗ 答錯的字也會自動收進來</span><button type="button" class="empty-go" data-gofav="1">去單字表收藏</button></div>`);
   }
   function show(){
     currentMode = "fav"; sure = false;
@@ -13166,6 +13167,8 @@ const NAV = {snap(){}};   // 返回上一頁改由 uxJs 的網址記錄處理
 
   let quiet = false, yAtClick = 0;
   document.addEventListener("click", () => { yAtClick = window.scrollY; }, true);
+  window.goPage = (pg, o) => go(pg, o);
+  document.addEventListener("click", e => { if(e.target.closest("[data-gofav]")) go("ref", {scope: {cat: "All", freq: 1}}); });
   function go(pg, o){
     o = o || {};
     const from = curPage();
@@ -13245,9 +13248,10 @@ const NAV = {snap(){}};   // 返回上一頁改由 uxJs 的網址記錄處理
       <button type="button" class="td-go" id="tdDue">開始複習</button>`;
     else if(tracked) main = `<p class="td-lead">今天的字都複習完了。其餘 ${tracked} 個字會在之後幾天陸續到期。</p>
       <button type="button" class="td-go alt" id="tdNew">再學幾個 ★★★ 常用字</button>`;
-    else main = `<p class="td-lead">收藏的字和測驗答錯的字，會依 1、2、4、8… 天的間隔排進這裡。先從最常用的字開始吧。</p>
+    else main = `<ol class="td-tl" aria-label="複習間隔：1、2、4、8 天">${[1, 2, 4, 8].map(d => `<li><i></i>${d} 天</li>`).join("")}</ol>
+      <p class="td-lead">答對越多，隔越久再出現</p>
       <button type="button" class="td-go alt" id="tdNew">看 ★★★ 常用字字卡</button>
-      <p class="td-note">在字卡或單字表按愛心收藏，明天就會出現在這裡。</p>`;
+      <button type="button" class="td-go ghost" data-gofav="1">去單字表收藏</button>`;
     const r = LS.get("resume", null), rl = resumeLabel(r);
     const favs = FAV.list().slice(0, 8);
     $("todayBody").innerHTML = `<section class="td-card"><h2>今日複習</h2>${main}</section>` +
@@ -13736,6 +13740,147 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
   :is(.td-go,.td-row,.td-w,.rd-item,.cu-w,.qz-go,.qz-opt,.qz-chip,.cat-btn,.rd-rand,.auto-btn,.scope-btn,.icon-btn,.word-say):active:not(:disabled){ scale:.975; }
 }
 </style>
+<style id="featureHints">
+/* ===== feature 維護：第一次使用提示的泡泡、「?」重看鈕、少一點小字用到的小元件（2026-12-01）=====
+   只放功能需要的基本樣子；design 可以直接改這段或在 designHints 覆蓋。dark_gen.py 不處理這段，深色值寫在這裡。 */
+:root{ --hb-bg:#2b2420; --hb-ink:#fff; }
+html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
+.hint-bub{ position:absolute; z-index:60; max-width:min(280px, calc(100vw - 32px)); padding:10px 12px 10px 14px; border-radius:14px;
+  background:var(--hb-bg); color:var(--hb-ink); font-size:14px; line-height:1.5; box-shadow:0 6px 24px rgba(0,0,0,.22);
+  display:flex; align-items:center; gap:10px; animation:hbIn .18s ease-out; }
+.hint-bub::after{ content:""; position:absolute; left:var(--ax, 50%); width:12px; height:12px; background:inherit; transform:translateX(-50%) rotate(45deg); border-radius:2px; }
+.hint-bub.below::after{ top:-5px; } .hint-bub.above::after{ bottom:-5px; }
+.hint-bub button{ flex:none; border:0; border-radius:999px; padding:6px 12px; min-height:32px; font:inherit; font-size:13px; font-weight:700;
+  background:var(--accent); color:#fff; cursor:pointer; }
+@keyframes hbIn{ from{ opacity:0; translate:0 4px; } }
+.hint-flash{ animation:hintFlash 1.4s ease-in-out 2; border-radius:12px; }
+@keyframes hintFlash{ 0%,100%{ box-shadow:0 0 0 0 transparent; } 40%{ box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); } }
+@media (prefers-reduced-motion:reduce){ .hint-flash, .hint-bub{ animation:none; } }
+.hint-q{ display:inline-grid; place-items:center; width:24px; height:24px; min-width:24px; padding:0; margin-left:8px; border-radius:50%; vertical-align:middle;
+  border:1.5px solid color-mix(in srgb, var(--note-ink, #5f5347) 45%, transparent); background:transparent; color:var(--note-ink, #5f5347);
+  font:700 13px/1 system-ui, sans-serif; cursor:pointer; }
+.hint-q::before{ content:""; position:absolute; inset:-10px; }
+.hint-q{ position:relative; }
+.flash-wrap.focus .hint-q{ color:#fff; border-color:rgba(255,255,255,.6); }
+/* 首頁：複習間隔小時間軸 */
+.td-tl{ list-style:none; display:flex; align-items:flex-start; justify-content:space-between; margin:6px 0 4px; padding:0; position:relative; max-width:300px; }
+.td-tl::before{ content:""; position:absolute; left:12px; right:12px; top:6px; border-top:2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.td-tl li{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--note-ink, #5f5347); min-width:24px; }
+.td-tl li i{ width:12px; height:12px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--card, #fff); }
+.td-tl li:nth-child(2) i{ opacity:.8; } .td-tl li:nth-child(3) i{ opacity:.6; } .td-tl li:nth-child(4) i{ opacity:.4; }
+.td-go.ghost{ background:transparent; color:var(--accent); border:1.5px solid currentColor; margin-top:8px; }
+/* 空狀態按鈕 */
+.empty .empty-sub{ display:block; font-size:13px; color:var(--note-ink, #5f5347); margin-top:4px; }
+.empty-go{ display:inline-block; margin-top:14px; padding:10px 18px; min-height:44px; border-radius:999px; border:0; background:var(--accent); color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.qz-empty{ margin-top:10px; }
+.qz-empty .empty-go{ margin-top:0; }
+/* 測驗：鍵盤題型徽章、開始複習的數字、再聽一次 */
+.qz-chip .qz-kb{ font-size:14px; margin-right:2px; }
+.qz-chip .qz-bdg{ margin-left:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.6;
+  background:color-mix(in srgb, currentColor 14%, transparent); }
+.qz-go .qz-num{ display:inline-block; margin-left:8px; min-width:26px; padding:0 8px; border-radius:999px; background:#fff; color:var(--accent2-fill, var(--accent)); font-size:15px; line-height:26px; }
+.qz-ro-opt{ display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:14px; cursor:pointer; }
+.qz-again{ margin-top:10px; padding:7px 16px; min-height:36px; border-radius:999px; border:1.5px solid var(--border); background:transparent; color:var(--ink); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+.qz-h .qz-cnt{ margin-left:8px; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--note-ink, #5f5347); vertical-align:1px; }
+.aq-mi{ margin-right:6px; font-size:12px; opacity:.85; letter-spacing:-.5px; }
+.qz-rule{ margin-top:10px; text-align:left; }
+</style>
+<script id="hintJs">
+/* ===== 第一次使用提示：目標閃一下＋泡泡；按「知道了」或直接操作就不再出現；「?」可以重看 ===== */
+(function(){
+  const KEY = "hints.seen";
+  const LS = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  const vis = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  const HINTS = [
+    {k:"flash", t:"點卡片放大，再點一下翻面；左右滑動換卡", target:"#flashcard", area:"#flashcard", q:"#flashProgress", qIn:true,
+      seen(){ const h = document.getElementById("flashHint"); if(h) h.style.display = "none"; }},
+    {k:"phrase", t:"點這些詞，替換上面句型的空格", target:".ph-pat .ph-slots", flash:".ph-pat .ph-tpl", area:".ph-slots", q:"#phBody h3.ph-h:has(+ .ph-pats)", qIn:true},
+    {k:"alpha", t:"點字母聽發音、練習描寫", target:"#alBody .al-grid:not(.vow) .al-tile", area:".al-grid", q:"#alBody .al-legend:has(+ .al-grid:not(.vow))", qIn:true},
+    {k:"read", t:"點文章裡的字，看拼音和意思", target:"#rdBody .rd-text .rd-tok:not(.fn)", area:".rd-text", q:"#rdBody .rd-tools", qIn:true}
+  ];
+  let bub = null, cur = null, flashed = null;
+  function hide(mark){
+    if(cur && mark){ const s = LS.get(); s[cur.k] = 1; LS.set(s); if(cur.seen) cur.seen(); }
+    if(bub){ bub.remove(); bub = null; }
+    if(flashed){ flashed.classList.remove("hint-flash"); flashed = null; }
+    cur = null;
+  }
+  function place(){
+    if(!bub || !cur) return;
+    const el = document.querySelector(cur.target);
+    if(!vis(el)){ hide(false); return; }
+    const r = el.getBoundingClientRect(), bw = bub.offsetWidth, bh = bub.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const navH = (document.getElementById("appNav") || {}).offsetHeight || 0;
+    let top, cls;
+    if(r.bottom + bh + 14 < vh - navH - 8){ top = r.bottom + 10; cls = "below"; }
+    else if(r.top - bh - 14 > 8){ top = r.top - bh - 10; cls = "above"; }
+    else { top = Math.max(8, Math.min(r.top + 12, vh - navH - bh - 8)); cls = "inside"; }
+    const cx = r.left + Math.min(r.width, 160) / 2;
+    const left = Math.max(16, Math.min(cx - bw / 2, vw - bw - 16));
+    bub.className = "hint-bub " + cls;
+    bub.style.top = (top + window.scrollY) + "px"; bub.style.left = (left + window.scrollX) + "px";
+    bub.style.setProperty("--ax", Math.max(16, Math.min(cx - left, bw - 16)) + "px");
+  }
+  function inView(el){
+    if(!vis(el)) return false;
+    const r = el.getBoundingClientRect(), navH = (document.getElementById("appNav") || {}).offsetHeight || 0;
+    return r.top < window.innerHeight - navH - 40 && r.bottom > 40;
+  }
+  function show(h, force){
+    hide(false);
+    const el = document.querySelector(h.target); if(!vis(el)) return false;
+    if(force && !inView(el)) el.scrollIntoView({block:"center"});
+    cur = h;
+    bub = document.createElement("div");
+    bub.setAttribute("role", "status");
+    bub.innerHTML = '<span></span><button type="button">知道了</button>';
+    bub.firstChild.textContent = h.t;
+    bub.lastChild.addEventListener("click", ev => { ev.stopPropagation(); hide(true); });
+    document.body.appendChild(bub);
+    place();
+    const f = document.querySelector(h.flash || h.target);
+    if(f){ f.classList.remove("hint-flash"); void f.offsetWidth; f.classList.add("hint-flash"); flashed = f; setTimeout(() => { if(flashed === f){ f.classList.remove("hint-flash"); flashed = null; } }, 3000); }
+    return true;
+  }
+  function addQ(h){
+    const a = document.querySelector(h.q); if(!a || !vis(a)) return;
+    const host = h.qIn ? a : a.parentNode;
+    if(host.querySelector(':scope > .hint-q[data-hint="' + h.k + '"]')) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hint-q"; b.dataset.hint = h.k; b.textContent = "?"; b.setAttribute("aria-label", "怎麼用");
+    if(h.qIn) a.appendChild(b); else a.after(b);
+  }
+  let t = 0;
+  function check(){
+    t = 0;
+    const seen = LS.get();
+    HINTS.forEach(addQ);
+    if(cur){ place(); return; }
+    for(const h of HINTS){ if(!seen[h.k] && inView(document.querySelector(h.target)) && show(h)) break; }
+  }
+  const later = () => { if(!t) t = setTimeout(check, 250); };
+  new MutationObserver(muts => { if(muts.some(m => !bub || !bub.contains(m.target))) later(); })
+    .observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["style","class","hidden"]});
+  document.addEventListener("click", e => {
+    const q = e.target.closest(".hint-q");
+    if(q){ e.stopPropagation(); e.preventDefault(); const h = HINTS.find(x => x.k === q.dataset.hint); if(h){ if(cur === h) hide(false); else show(h, true); } return; }
+  }, true);
+  document.addEventListener("pointerdown", e => {
+    if(!cur || (bub && bub.contains(e.target)) || e.target.closest(".hint-q")) return;
+    if(e.target.closest(cur.area)) hide(true);
+  }, true);
+  document.addEventListener("keydown", e => { if(cur && e.key === "Escape") hide(true); });
+  window.addEventListener("resize", () => place());
+  window.addEventListener("scroll", () => { if(!cur) later(); }, {passive:true});
+  /* 字卡：看過提示就不再顯示卡片下方的小字 */
+  if(LS.get().flash){ const st = document.createElement("style"); st.textContent = "#flashHint{display:none !important}"; document.head.appendChild(st); }
+  window.HINTS = {show: k => { const h = HINTS.find(x => x.k === k); return h ? show(h, true) : false; }, reset(){ LS.set({}); }, _check: check};
+  later();
+})();
+</script>
 <style id="designHints">
 /* ===== 設計角色維護：少一點小字（2026-12-01）=====
    原則：能用外觀說清楚的就不寫字；非留不可的說明統一成 ⓘ 說明列（13px、對比 ≥ 4.5）；
