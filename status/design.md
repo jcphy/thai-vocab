@@ -35,4 +35,4 @@
 - review：手機淺／深色驗收上面 8 項。
 
 ### 推送狀態
-雲端這邊沒有 GitHub 推送權限（403），分支與 comms 信件還沒推上去；patch 放在專案資料夾 `design/less-small-print/`。
+2026-12-01 已推上 GitHub（分支與 comms 信件）。
