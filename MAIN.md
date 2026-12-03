@@ -69,6 +69,7 @@ Playwright：容器內已有 Chromium（只有 Chromium，沒有 WebKit，所以
 - 不要動使用者在專案資料夾放的暫存、備份（`Backup/`、`*.zip`、`thai_vocab_before_fix_1127.html` 等）。
 
 ### 8. 目前狀態
+- 2026-12-03 使用者授權（決策卡）：之後 review 通過就直接推上線，不用再問；大量新增內容或 review 有條件時仍先問。發布 b3ec3cab（形容詞提示加反義詞／同義詞）。
 - 2026-12-01 22:40 發布 2d6bb82d：單字表新增 1,423 字（2,794 字）、男聲例句保留原文、拼音分類修正。index.html gzip 約 749–771 KB／800 KB（94%）：下次大量加內容前要先把資料搬出 index.html（review 建議，perf＋main）。
 - 2026-12-01 16:00 發布 f75b1035：0a05a9e3 練習頁 → c434ca2f 泰文 logo → f75b1035（刪 488 提示＋feature 提示鈕修正、僧人 ฉัน、拼音 N1、sw.js 網址參數、ไข่ดาว 音檔）。音檔缺漏 0。
 - 2026-12-01 發布：88056f2f（design 少一點小字前半段）→ 5fb6aaef（完整版，含 feature 提示）。使用者授權：review 通過就可直接推上線。待 feature 處理 N1–N3。
