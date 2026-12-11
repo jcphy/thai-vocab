@@ -17009,6 +17009,15 @@ header .voice-toggle button{ white-space:nowrap; }
 #phChips .ph-scn{ display:flex; flex-wrap:wrap; gap:8px; }
 :root:root:root #phChips .ph-scn .cat-btn{ flex:1 1 auto; min-width:0; text-align:center; padding:8px 12px; min-height:44px; font-size:14px; }
 @media (max-width:374px){ :root:root:root #phChips .ph-grp button{ font-size:13px; } :root:root:root #phChips .ph-scn .cat-btn{ padding-inline:9px; font-size:13px; } }
+
+/* ---- 15. 字卡按鈕列：寬 320 時四顆按鈕文字不再直排（2026-12-11）---- */
+.flash-dock > .flash-rate button{ white-space:nowrap; }
+@media (max-width:340px){
+  .flash-dock{ gap:6px; }
+  .flash-dock #prevBtn, .flash-dock #nextBtn, .flash-dock.rated #prevBtn, .flash-dock.rated #nextBtn{ padding:0 6px; font-size:13px; }
+  .flash-dock > .flash-rate{ gap:6px; }
+  .flash-dock > .flash-rate button{ font-size:14px; padding:0 4px; }
+}
 </style>
 </body>
 </html>
