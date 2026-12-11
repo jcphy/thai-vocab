@@ -11308,10 +11308,22 @@ const PHR = (function(){
       <div class="ph-lines">${(onlyLines || sc.lines).map(lineHTML).join("")}</div>`;
   }
 
+  let grp = null;
+  const PH_GROUPS = [["eat", "吃喝買", ["food", "nightmarket", "shop", "cvs"]], ["go", "交通", ["way", "ride", "citybus", "coach", "train", "ferry"]],
+    ["do", "辦事", ["post", "bank", "immi", "biz"]], ["stay", "住宿", ["stay", "checkin", "massage"]], ["day", "日常", ["intro", "med"]]];
+  function phGroups(){   // 之後新增的情境若沒列在上面，會自動放進「其他」
+    const gs = PH_GROUPS.map(([id, t, ids]) => ({id, t, ids: ids.filter(i => PHRASES.some(x => x.id === i))})).filter(x => x.ids.length);
+    const rest = PHRASES.map(x => x.id).filter(i => !gs.some(x => x.ids.includes(i)));
+    if(rest.length) gs.push({id: "other", t: "其他", ids: rest});
+    return gs;
+  }
+  function groupOf(id){ const x = phGroups().find(x => x.ids.includes(id)); return x ? x.id : null; }
   function render(){
-    $("phChips").innerHTML = collapsed && !query
-      ? `<button class="cat-btn active" data-expand="1">${esc(PHRASES.find(x => x.id === cur).t)}　▾</button>`
-      : PHRASES.map(sc => `<button class="cat-btn${query ? (sc.id === scope ? " active" : "") : (sc.id === cur ? " active" : "")}" data-id="${sc.id}">${esc(sc.t)}</button>`).join("");
+    // 情境選單：先選大類（吃喝買／交通／辦事／住宿／日常），再選情境；每列左右切齊
+    const groups = phGroups(); if(!grp || !groups.some(x => x.id === grp)) grp = groupOf(cur);
+    const gNow = groups.find(x => x.id === grp);
+    $("phChips").innerHTML = `<div class="mode-toggle ph-grp" role="tablist">${groups.map(x => `<button type="button" role="tab" class="${x.id === grp ? "active" : ""}" data-grp="${x.id}">${esc(x.t)}</button>`).join("")}</div>`
+      + `<div class="ph-scn">${gNow.ids.map(id => { const sc = PHRASES.find(x => x.id === id); return `<button class="cat-btn${query ? (sc.id === scope ? " active" : "") : (sc.id === cur ? " active" : "")}" data-id="${sc.id}">${esc(sc.t)}</button>`; }).join("")}</div>`;
     document.querySelectorAll("#phGender button").forEach(b => b.classList.toggle("active", b.dataset.g === g));
     $("phRo").checked = showRo;
     const body = $("phBody");
@@ -11350,8 +11362,9 @@ const PHR = (function(){
   function init(){
     inited = true;
     $("phChips").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTO.stop();
-      if(b.dataset.expand){ collapsed = false; render(); return; }   // 點已收起的目前情境 → 展開全部
-      cur = b.dataset.id; if(query) scope = scope === cur ? null : cur; else collapsed = true; save(); render(); });   // 搜尋文字會保留，不會因為按了別的按鈕就被清掉
+      if(b.dataset.grp){ grp = b.dataset.grp; if(!query){ const first = phGroups().find(x => x.id === grp).ids[0]; if(groupOf(cur) !== grp) cur = first; save(); } render(); return; }   // 點大類：沒在搜尋時順便切到該類第一個情境
+      if(!b.dataset.id) return;
+      cur = b.dataset.id; grp = groupOf(cur); if(query) scope = scope === cur ? null : cur; save(); render(); });   // 搜尋文字會保留，不會因為按了別的按鈕就被清掉
     $("phGender").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTO.stop(); g = b.dataset.g; save(); if(typeof setVoice === "function") setVoice(g); render(); });
     $("phRo").addEventListener("change", e => { showRo = e.target.checked; save(); render(); });
     $("phBody").addEventListener("click", e => {
@@ -16988,6 +17001,23 @@ html[data-theme="dark"] .brand-ic{ filter:none; }
 @media (max-width:600px){ .brand-ic{ width:40px; height:40px; } :root:root:root header h1{ gap:9px; } }
 header .voice-toggle button{ white-space:nowrap; }
 @media (max-width:350px){ .brand-ic{ width:34px; height:34px; } :root:root:root header h1{ gap:7px; font-size:17px; } :root:root:root header h1 .brand-sub .ro{ display:none; } }
+
+/* ---- 14. 句型頁情境選單：大類＋情境，每列左右切齊（2026-12-11）---- */
+#phChips{ display:block; margin-bottom:14px; }
+:root:root:root #phChips .ph-grp{ display:flex; width:100%; flex-wrap:nowrap; margin:0 0 10px; }
+:root:root:root #phChips .ph-grp button{ flex:1 1 0; min-width:0; padding-inline:2px; white-space:nowrap; font-size:14px; }
+#phChips .ph-scn{ display:flex; flex-wrap:wrap; gap:8px; }
+:root:root:root #phChips .ph-scn .cat-btn{ flex:1 1 auto; min-width:0; text-align:center; padding:8px 12px; min-height:44px; font-size:14px; }
+@media (max-width:374px){ :root:root:root #phChips .ph-grp button{ font-size:13px; } :root:root:root #phChips .ph-scn .cat-btn{ padding-inline:9px; font-size:13px; } }
+
+/* ---- 15. 字卡按鈕列：寬 320 時四顆按鈕文字不再直排（2026-12-11）---- */
+.flash-dock > .flash-rate button{ white-space:nowrap; }
+@media (max-width:340px){
+  .flash-dock{ gap:6px; }
+  .flash-dock #prevBtn, .flash-dock #nextBtn, .flash-dock.rated #prevBtn, .flash-dock.rated #nextBtn{ padding:0 6px; font-size:13px; }
+  .flash-dock > .flash-rate{ gap:6px; }
+  .flash-dock > .flash-rate button{ font-size:14px; padding:0 4px; }
+}
 </style>
 </body>
 </html>
