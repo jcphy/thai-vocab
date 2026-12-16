@@ -9335,7 +9335,7 @@ function shuffle(arr){
 }
 
 function startFlashcards(){
-  AUTO.stop();
+  AUTO.park();
   flashDeck = getFiltered();
   flashIndex = 0;
   renderFlashcard();
@@ -9536,7 +9536,7 @@ const AUTO = (function(){
   const sync0 = () => {
     const pz = !on && pausedOk();
     document.querySelectorAll(".auto-btn").forEach(b => { b.classList.toggle("on", on); b.classList.toggle("paused", pz); b.textContent = on ? "■ 停止播放" + (prog ? "（" + prog + "）" : "") : pz ? "▶ 繼續播放" + (prog ? "（" + prog + "）" : "") : "▶ 自動播放"; });
-    float.hidden = !(on || pz); updJump();
+    float.hidden = !(on || pz); document.body.classList.toggle("auto-live", on || pz); updJump();
   };
   const sync = () => { sync0(); wake(on); };
   const opened = new Set();
@@ -11492,7 +11492,7 @@ const SETPG = (function(){
   { const ci = $("setBtnIc"); ci.className = "ico-w"; ci.innerHTML = ART.ui("gear"); const hi = $("setHIc"); hi.innerHTML = ART.ui("gear"); }
   function show(){
     currentMode = "set";
-    AUTO.stop(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul(); hideQuiz();
+    AUTO.park(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul(); hideQuiz();
     try{ FAVPG.hide(); }catch(e){}
     ["refBtn","flashBtn","mapBtn"].forEach(id => $(id).classList.remove("active"));
     $("setBtn").classList.add("active");
@@ -15951,7 +15951,7 @@ function hideQuiz(){
 ["refBtn","flashBtn","mapBtn","travelBtn","phraseBtn","alphaBtn","regionBtn","readBtn","culBtn"].forEach(id => document.getElementById(id).addEventListener("click", hideQuiz));
 document.getElementById("quizBtn").onclick = () => {
   currentMode = "quiz";
-  AUTO.stop(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul();
+  AUTO.park(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul();
   ["refBtn","flashBtn","mapBtn"].forEach(id => document.getElementById(id).classList.remove("active"));
   document.getElementById("quizBtn").classList.add("active");
   ["referenceView","flashcardView","mapView"].forEach(id => document.getElementById(id).style.display = "none");
@@ -15977,7 +15977,7 @@ const FAVPG = (function(){
   }
   function show(){
     currentMode = "fav"; sure = false;
-    AUTO.stop(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul(); hideQuiz();
+    AUTO.park(); hideTravel(); hidePhrases(); hideAlpha(); hideRegion(); hideRead(); hideCul(); hideQuiz();
     ["refBtn","flashBtn","mapBtn"].forEach(id => $(id).classList.remove("active"));
     $("favBtn").classList.add("active");
     ["referenceView","flashcardView","mapView"].forEach(id => $(id).style.display = "none");
@@ -16261,7 +16261,7 @@ const NAV = {snap(){}};   // 返回上一頁改由 uxJs 的網址記錄處理
 
   function showToday(){
     currentMode = "today";
-    try{ AUTO.stop(); }catch(e){}
+    try{ AUTO.park(); }catch(e){}
     [typeof hideTravel !== "undefined" && hideTravel, typeof hidePhrases !== "undefined" && hidePhrases, typeof hideAlpha !== "undefined" && hideAlpha,
      typeof hideRegion !== "undefined" && hideRegion, typeof hideRead !== "undefined" && hideRead, typeof hideCul !== "undefined" && hideCul, typeof hideQuiz !== "undefined" && hideQuiz]
       .forEach(f => { if(f) try{ f(); }catch(e){} });
@@ -16787,6 +16787,7 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
 <style id="featureHints">
 /* 自動播放：浮動的「停止／繼續」按鈕與「回到播放位置」放在畫面底部、導覽列上方，不蓋住內容 */
 .auto-bar.auto-float{ position:fixed; left:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; margin:0; }
+body.auto-live .auto-bar:not(.auto-float) .auto-btn{ visibility:hidden; }
 .auto-float[hidden], #autoJump[hidden]{ display:none !important; }
 #autoJump{ position:fixed; right:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; font:inherit; font-size:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:inherit; box-shadow:var(--shadow); cursor:pointer; }
 @media (min-width:900px){ .auto-bar.auto-float{ left:236px; bottom:16px; } #autoJump{ bottom:16px; } }
