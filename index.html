@@ -16788,6 +16788,7 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
 /* 自動播放：浮動的「停止／繼續」按鈕與「回到播放位置」放在畫面底部、導覽列上方，不蓋住內容 */
 .auto-bar.auto-float{ position:fixed; left:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; margin:0; }
 body.auto-live .auto-bar:not(.auto-float) .auto-btn{ visibility:hidden; }
+body[data-pg="flash"] .auto-float{ display:none !important; }   /* 字卡頁有自己的停止鈕，浮動鈕會蓋住「上一張／還不熟」 */
 .auto-float[hidden], #autoJump[hidden]{ display:none !important; }
 #autoJump{ position:fixed; right:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; font:inherit; font-size:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:inherit; box-shadow:var(--shadow); cursor:pointer; }
 @media (min-width:900px){ .auto-bar.auto-float{ left:236px; bottom:16px; } #autoJump{ bottom:16px; } }
