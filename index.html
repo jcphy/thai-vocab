@@ -884,7 +884,7 @@
   .rd-wt b{ font-size:20px; } .rd-wro{ color:var(--accent); font-style:italic; font-size:13px; } .rd-wzh{ color:var(--muted); font-size:14px; }
   .rd-we{ margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
   .rd-we .rd-ex-th{ font-size:16px; } .rd-we .rd-ex-ro{ font-size:12px; } .rd-we .rd-ex-zh{ font-size:13px; }
-  .auto-bar{ position:sticky; top:6px; z-index:20; display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+  .auto-bar{ position:static; display:flex; align-items:center; gap:10px; margin:0 0 12px; }
   .auto-btn{ font:inherit; font-size:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); cursor:pointer; box-shadow:var(--shadow); }
   .auto-btn.on{ background:#c0392b; border-color:#c0392b; color:#fff; }
   .auto-n{ display:none; }
@@ -1996,8 +1996,12 @@ body[data-pg="flash"] #toTop{ display:none !important; }
       <div class="set-seg" id="setSpeed"><button data-s="1.2"><span class="sb-ic" aria-hidden="true">🐇</span>1.2x</button><button data-s="1">1x</button><button data-s="0.8"><span class="sb-ic" aria-hidden="true">🐢</span>0.8x</button></div></div>
     <div class="set-sec"><b>外觀</b>
       <div class="set-seg" id="setTheme"><button data-th="auto"><i class="sw sw-auto" aria-hidden="true"></i>跟隨手機</button><button data-th="light"><i class="sw sw-light" aria-hidden="true"></i>淺色</button><button data-th="dark"><i class="sw sw-dark" aria-hidden="true"></i>深色</button></div></div>
-    <div class="set-sec"><b>自動播放</b>
-      <div class="set-seg" id="setAutoEx"><button data-x="1">單字＋例句</button><button data-x="0">只唸單字</button></div></div>
+    <div class="set-sec"><b>自動播放：唸什麼</b>
+      <div class="set-seg" id="setAutoEx"><button data-x="1">單字＋例句</button><button data-x="0">只唸單字</button><button data-x="2">只唸例句</button></div></div>
+    <div class="set-sec"><b>自動播放：每一句之間隔多久</b>
+      <div class="set-seg" id="setAutoGap"><button data-g="600">0.6 秒</button><button data-g="1500">1.5 秒</button><button data-g="3000">3 秒</button></div></div>
+    <div class="set-sec"><b>自動播放：播完之後</b>
+      <div class="set-seg" id="setAutoLoop"><button data-l="0">停下來</button><button data-l="1">從頭再播</button></div></div>
     <div class="set-sec"><b>發音聲音</b>
       <div class="set-seg" id="setVoice"><button data-v="f">女聲 <span class="th" lang="th">ค่ะ</span></button><button data-v="m">男聲 <span class="th" lang="th">ครับ</span></button></div></div>
     <div class="set-sec"><b>離線存取</b>
@@ -9028,7 +9032,10 @@ let _audioEl = null;
 /* 發音聲音：f＝女聲（audio/）、m＝男聲（audio/m/）；選的那一套沒有這句時，改用另一套，再沒有才用瀏覽器語音 */
 let VOICE = "f";
 try { const v = localStorage.getItem("voice"); if(v === "m" || v === "f") VOICE = v; } catch(e) {}
-let AUTOEX = true; try{ AUTOEX = localStorage.getItem("autoex") !== "0"; }catch(e){}
+let AUTOMODE = "both"; try{ const _m = localStorage.getItem("autoex"); AUTOMODE = _m === "0" ? "word" : _m === "2" ? "ex" : "both"; }catch(e){}
+let AUTOEX = AUTOMODE !== "word";
+let AUTOLOOP = false, AUTOGAP = 600;
+try{ AUTOLOOP = localStorage.getItem("autoloop") === "1"; const _g = parseInt(localStorage.getItem("autogap"), 10); if(_g === 600 || _g === 1500 || _g === 3000) AUTOGAP = _g; }catch(e){}
 let SPEED = 1;
 try { const sp = parseFloat(localStorage.getItem("speed")); if(sp === 1.2 || sp === 1 || sp === 0.8) SPEED = sp; } catch(e) {}
 function curRate(){ return SPEED * (document.body.classList.contains("qz-full") ? 1.2 : 1); }
@@ -9044,11 +9051,13 @@ function setMuted(m){
   try { localStorage.setItem("muted", MUTED ? "1" : "0"); } catch(e) {}
   const b = document.getElementById("muteBtn");
   if(b){ b.classList.toggle("muted", MUTED); b.setAttribute("aria-pressed", MUTED ? "true" : "false"); const tx = b.querySelector(".vt-txt"); if(tx) tx.textContent = MUTED ? "靜音" : "發音"; b.title = MUTED ? "已靜音，點一下恢復發音" : "點一下靜音"; }
+  if(MUTED){ try{ AUTO.pause(); }catch(e){} }
   if(MUTED && _audioEl){ try{ _audioEl.pause(); }catch(e){} }
 }
 function setVoice(v){
   VOICE = v === "m" ? "m" : "f";
   try { localStorage.setItem("voice", VOICE); } catch(e) {}
+  try{ AUTO.pause(); }catch(e){}   // 自動播放中換聲音：先暫停，按「繼續播放」會用新聲音重唸這一步
   document.querySelectorAll("#voiceToggle button, #setVoice button").forEach(b => b.classList.toggle("active", b.dataset.v === VOICE));
   refreshForVoice();
 }
@@ -9240,7 +9249,7 @@ function timeTableHTML(){
     `</tbody></table></div></div>`;
 }
 function renderReference(){
-  AUTO.stop();
+  AUTO.stopKeep();
   const view = document.getElementById("referenceView");
   const items = getFiltered();
   if(items.length === 0){
@@ -9312,6 +9321,7 @@ function renderReference(){
   more(io ? 48 : items.length);
   if(io && shown < items.length) io.observe(sent);
   window._refAll = () => more(Infinity);
+  window._refEnsure = n => { if(shown < n) more(n - shown); };   // 自動播放：只補到「接下來幾張」，不一次把整份單字表畫完
   window._refShow = th => { const k = items.findIndex(v => v.thai === th); if(k >= shown) more(k - shown + 12); };
 }
 
@@ -9490,25 +9500,59 @@ document.getElementById("speakFlashExBtn").onclick = (e) => {
 const AUTO = (function(){
   let tok = 0, on = false;
   let prog = "";
-  let paused = null, cur = null;   // paused：被別的音檔打斷時記住播到哪；cur：目前這一步的「重新播這一步」函式
-  // 自動播放時讓螢幕保持亮著（Screen Wake Lock）；停止、離開頁面就放開
-  let _wl = null, _wlBusy = false;
+  let paused = null, cur = null, curChk = null;   // paused：暫停時記住播到哪（{fn, mode, chk}）；cur：目前這一步的「重新播這一步」函式
+  // 自動播放時讓螢幕保持亮著（Screen Wake Lock）；停止、離開頁面就放開。最多保持 30 分鐘，免得忘了關一直耗電
+  let _wl = null, _wlBusy = false, _wlExpired = false, _wlTimer = 0, _wlWarned = false;
+  const WL_MAX = 30 * 60 * 1000;
   const wake = async want => {
     try{
-      if(want){ if(!_wl && !_wlBusy && navigator.wakeLock){ _wlBusy = true; try{ const l = await navigator.wakeLock.request("screen"); l.addEventListener("release", () => { if(_wl === l) _wl = null; }); _wl = l; if(!on){ _wl = null; await l.release(); } } finally { _wlBusy = false; } } }
-      else if(_wl){ const w = _wl; _wl = null; await w.release(); }
+      if(want){
+        if(!navigator.wakeLock){ if(!_wlWarned){ _wlWarned = true; toast("這個瀏覽器沒辦法讓螢幕保持亮著，播放時請把手機的自動鎖定時間調長一點。"); } return; }
+        if(_wlExpired) return;
+        if(!_wlTimer) _wlTimer = setTimeout(() => { _wlTimer = 0; if(on){ _wlExpired = true; wake(false); toast("已經播放 30 分鐘，為了省電，不再強制保持螢幕亮著。"); } }, WL_MAX);
+        if(!_wl && !_wlBusy){ _wlBusy = true; try{ const l = await navigator.wakeLock.request("screen"); l.addEventListener("release", () => { if(_wl === l) _wl = null; }); _wl = l; if(!on || _wlExpired){ _wl = null; await l.release(); } } finally { _wlBusy = false; } }
+      }else{
+        clearTimeout(_wlTimer); _wlTimer = 0;
+        if(_wl){ const w = _wl; _wl = null; await w.release(); }
+      }
     }catch(e){ _wl = null; }
   };
-  const sync0 = () => document.querySelectorAll(".auto-btn").forEach(b => { b.classList.toggle("on", on); b.classList.toggle("paused", !!paused && !on); b.textContent = on ? "■ 停止播放" + (prog ? "（" + prog + "）" : "") : paused ? "▶ 繼續播放" + (prog ? "（" + prog + "）" : "") : "▶ 自動播放"; });
+  const rv = () => document.getElementById("readView").style.display === "block";
+  const modeKey = () => rv() && document.querySelector("#rdBody .rd-wr") ? "rdw" : rv() && document.querySelector("#rdBody .rd-text") ? "rdt" : document.getElementById("phraseView").style.display === "block" ? "phr" : currentMode === "flashcards" && document.getElementById("flashcard") && document.getElementById("flashcard").offsetParent ? "flash" : document.getElementById("referenceView").style.display === "block" ? "ref" : "x";
+  const pausedOk = () => !!paused && paused.mode === modeKey() && paused.chk();
+  // 畫面右下角的「回到播放位置」、左下角的浮動「停止／繼續」按鈕：不蓋住內容，位置在底部導覽列上方
+  const float = document.createElement("div"); float.className = "auto-bar auto-float"; float.hidden = true;
+  float.innerHTML = '<button class="auto-btn" type="button"></button>';
+  const jump = document.createElement("button"); jump.type = "button"; jump.id = "autoJump"; jump.hidden = true;
+  document.body.appendChild(float); document.body.appendChild(jump);
+  const updJump = () => {
+    const h = document.querySelector(".auto-hl");
+    if(!on || !h){ jump.hidden = true; return; }
+    const r = h.getBoundingClientRect(), out = r.bottom < 0 || r.top > innerHeight;
+    jump.hidden = !out; if(out) jump.textContent = r.top > innerHeight ? "↓ 回到播放位置" : "↑ 回到播放位置";
+  };
+  window.addEventListener("scroll", updJump, {passive:true});
+  jump.addEventListener("click", () => { const h = document.querySelector(".auto-hl"); if(h) h.scrollIntoView({block:"center", behavior:"smooth"}); lastUser = 0; setTimeout(updJump, 600); });
+  const sync0 = () => {
+    const pz = !on && pausedOk();
+    document.querySelectorAll(".auto-btn").forEach(b => { b.classList.toggle("on", on); b.classList.toggle("paused", pz); b.textContent = on ? "■ 停止播放" + (prog ? "（" + prog + "）" : "") : pz ? "▶ 繼續播放" + (prog ? "（" + prog + "）" : "") : "▶ 自動播放"; });
+    float.hidden = !(on || pz); updJump();
+  };
   const sync = () => { sync0(); wake(on); };
   const opened = new Set();
   function clear(){ document.querySelectorAll(".auto-hl").forEach(e => e.classList.remove("auto-hl")); opened.forEach(ex => ex.classList.remove("show")); opened.clear(); }
-  function stop(){ tok++; on = false; prog = ""; ctx = null; paused = null; cur = null; clear(); sync(); }
-  // 自動播放時，如果使用者另外點了別的音檔（單字喇叭、例句、短文單字…）：不要整個停掉，改成「暫停播放」，
-  // 記住播到哪一步；按「繼續播放」會從被打斷的那一步重新唸起，接著往下播
+  function stop(){ tok++; on = false; prog = ""; ctx = null; paused = null; cur = null; curChk = null; _wlExpired = false; clear(); sync(); }
+  // 自動播放時，如果使用者另外點了別的音檔、換聲音、切到別的頁面：不要整個停掉，改成「暫停播放」，
+  // 記住播到哪一步；回來按「繼續播放」會從被打斷的那一步重新唸起，接著往下播
   function pause(){
     if(!on || !cur) return;
-    tok++; on = false; ctx = null; paused = {fn: cur}; cur = null; sync();
+    tok++; on = false; ctx = null; paused = {fn: cur, mode: modeKey(), chk: curChk || (() => true)}; cur = null; curChk = null; sync();
+  }
+  function park(){   // 離開這個畫面（切分頁、切到別的 App、鎖屏）：暫停並記住位置，同時把正在播的音檔停掉
+    if(!on) return;
+    if(cur) pause(); else stop();
+    try{ if(_audioEl) _audioEl.pause(); }catch(e){}
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   }
   function resume(){ const p = paused; paused = null; if(p) p.fn(); }
   // 播一句並等它「真的播完」才回呼。某個音檔載入失敗／被瀏覽器擋下時：先換一個新的 Audio 重試一次，
@@ -9537,7 +9581,7 @@ const AUTO = (function(){
       const good = () => { if(settled) return; settled = true; clearTimeout(wd); clearTimeout(cap); done(); };
       a.onplaying = () => { started = true; clearTimeout(wd); };
       a.onended = good; a.onerror = bad;
-      const wd = setTimeout(() => { if(!started) bad(); }, 6000);      // 6 秒內沒開始播＝卡住或被擋
+      const wd = setTimeout(() => { if(!started) bad(); }, 4000);      // 4 秒內沒開始播＝卡住或被擋
       const cap = setTimeout(() => { if(!settled) good(); }, 40000);   // 保險：最久等 40 秒
       let pr; try{ pr = a.play(); }catch(e){ bad(); return; }
       if(pr && pr.catch) pr.catch(err => { if(err && err.name === "AbortError") return; bad(); });
@@ -9546,35 +9590,63 @@ const AUTO = (function(){
   }
   function speakThen(text, cb, my){
     let fin = false;
-    const finish = () => { if(fin) return; fin = true; setTimeout(() => { if(tok === my) cb(); }, 600); };
+    const finish = () => { if(fin) return; fin = true; setTimeout(() => { if(tok === my) cb(); }, AUTOGAP); };
     speakWait(text, finish, () => tok === my);
   }
+  const pre = t => { try{ if(t) prefetchAudio(t); }catch(e){} };   // 先把「下一句」的音檔載好，換下一句時不會卡
+  const done = () => { stop(); toast("播完了。"); };
   // 單字表、短文單字表：播放中可以自由上下滑，點哪一個字就從那裡接著播
   let ctx = null, lastUser = 0;
   const touch = () => { lastUser = Date.now(); };
   ["wheel", "touchmove", "touchstart", "pointerdown"].forEach(ev => window.addEventListener(ev, touch, {passive:true, capture:true}));
   const idle = () => Date.now() - lastUser > 3500;   // 剛剛有手動滑動／點擊就先不要自動捲動，免得和手打架
-  function runList(rows, textOf, rowSel, i0, showProg, exOf){
+  // ensure(n)：單字表是分批畫出來的，播到哪就補到哪（補出來的卡片接在 rows 後面）；again(th)：單字表用「字」記位置
+  function runList(rows, textOf, rowSel, i0, showProg, exOf, ensure, again){
     if(!rows.length) return;
-    const my = ++tok; on = true; ctx = {rows, rowSel, go: i => runList(rows, textOf, rowSel, i, showProg, exOf)}; sync();
+    const my = ++tok; on = true; ctx = {rows, rowSel, go: i => runList(rows, textOf, rowSel, i, showProg, exOf, ensure, again)}; sync();
     const step = i => { clear(); if(tok !== my) return;
-      if(i >= rows.length || !rows[i].isConnected){ stop(); return; }
+      if(ensure) ensure(i + 16);
+      if(i >= rows.length){ if(AUTOLOOP && rows[0] && rows[0].isConnected){ step(0); return; } done(); return; }
+      if(!rows[i].isConnected){ stop(); toast("內容已經改變，自動播放已停止。"); return; }
       if(showProg){ prog = (i + 1) + "/" + rows.length; sync(); }
-      cur = () => runList(rows, textOf, rowSel, i, showProg, exOf);
-      const r = rows[i]; r.classList.add("auto-hl"); if(idle() || i === i0) r.scrollIntoView({block:"center", behavior:"smooth"});
-      const exT = AUTOEX && exOf ? exOf(r) : "";
+      const r = rows[i];
+      cur = again ? () => again(textOf(r)) : () => runList(rows, textOf, rowSel, i, showProg, exOf, ensure, again);
+      curChk = again ? () => true : () => r.isConnected;   // 單字表用「字」記位置，重畫後也能接著播
+      r.classList.add("auto-hl"); if(idle() || i === i0 || i === 0) r.scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(updJump, 700);
+      const exT = AUTOMODE !== "word" && exOf ? exOf(r) : "";
       if(exT){ const ex = r.querySelector(".example"); if(ex && !ex.classList.contains("show")){ ex.classList.add("show"); opened.add(ex); } }
-      speakThen(textOf(r), () => { if(exT) speakThen(exT, () => step(i + 1), my); else step(i + 1); }, my); };
+      const seq = []; if(!(AUTOMODE === "ex" && exT)) seq.push(textOf(r)); if(exT) seq.push(exT);
+      const nx = rows[i + 1]; if(nx){ pre(textOf(nx)); if(exOf && AUTOMODE !== "word"){ try{ pre(exOf(nx)); }catch(e){} } }
+      const play = k => { if(k >= seq.length) step(i + 1); else speakThen(seq[k], () => play(k + 1), my); };
+      play(0); };
     step(i0 || 0);
   }
-  function runRef(){ if(window._refAll) _refAll(); runList([...document.querySelectorAll("#referenceView .word-card")], c => c.dataset.th, ".word-card", 0, false, c => c._ex ? exTh(c._ex) : ""); }
+  function runRef(th){
+    if(th && window._refShow) _refShow(th);
+    const cards = () => [...document.querySelectorAll("#referenceView .word-card")];
+    const rows = cards(); if(!rows.length) return;
+    let i0 = 0;
+    const inView = c => { const r = c.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 70; };
+    if(th){ const k = rows.findIndex(c => c.dataset.th === th); if(k >= 0) i0 = k; }
+    else{   // 從畫面上看得到的那張開始（最後點過的卡片如果還看得到就從它開始），不是每次都回到第一個字
+      const pick = rows.find(c => c.dataset.th === window._refLast && inView(c)) || rows.find(inView);
+      if(pick) i0 = rows.indexOf(pick);
+    }
+    const ensure = n => { if(window._refEnsure) _refEnsure(n); const all = cards(); for(let k = rows.length; k < all.length; k++) rows.push(all[k]); };
+    runList(rows, c => c.dataset.th, ".word-card", i0, false, c => c._ex ? exTh(c._ex) : "", ensure, runRef);
+  }
   function runFlash(){
     if(!flashDeck.length) return;
     const my = ++tok; on = true; sync();
-    const step = i => { if(tok !== my) return; if(i >= flashDeck.length){ stop(); return; }
-      flashIndex = i; cur = () => runFlash(); renderFlashcard(); const el = document.getElementById("flashcard"); pageAnim(el, 1); el.classList.add("auto-hl");
+    const step = i => { if(tok !== my) return;
+      if(i >= flashDeck.length){ if(AUTOLOOP){ step(0); return; } done(); return; }
+      flashIndex = i; cur = () => runFlash(); curChk = null; renderFlashcard(); const el = document.getElementById("flashcard"); pageAnim(el, 1); el.classList.add("auto-hl");
       const v = flashDeck[i], fin = () => { el.classList.remove("auto-hl"); step(i + 1); };
-      speakThen(v.thai, () => { if(AUTOEX && v.ex){ el.classList.add("flipped"); speakThen(exTh(v.ex), fin, my); } else fin(); }, my); };
+      const nx = flashDeck[i + 1]; if(nx){ pre(nx.thai); if(nx.ex) pre(exTh(nx.ex)); }
+      const exOnly = AUTOMODE === "ex" && v.ex;
+      if(exOnly){ el.classList.add("flipped"); speakThen(exTh(v.ex), fin, my); }
+      else speakThen(v.thai, () => { if(AUTOEX && v.ex){ el.classList.add("flipped"); speakThen(exTh(v.ex), fin, my); } else fin(); }, my); };
     step(flashIndex);
   }
   function runPhr(i0){   // 句型：把每個句型的所有替換組合、再加上對話，依序全部唸一遍；播放中點哪一句就從那裡接著播
@@ -9585,10 +9657,12 @@ const AUTO = (function(){
         const sl = t.closest(".ph-slot"), card = t.closest(".ph-pat"); if(!card) return -1; const key = card.dataset.key;
         const want = sl ? +sl.dataset.i : PHR.pickOf(key); return steps.findIndex(x => x.key === key && x.si === (want || 0)); }};
     const step = i => { clear(); if(tok !== my) return;
-      if(i >= steps.length){ stop(); return; }
-      prog = (i + 1) + "/" + steps.length; sync(); cur = () => runPhr(i);
-      const el = steps[i].go(); if(!el || !el.isConnected){ stop(); return; }
-      el.classList.add("auto-hl"); if(idle() || i === i0) el.scrollIntoView({block:"center", behavior:"smooth"});
+      if(i >= steps.length){ if(AUTOLOOP){ step(0); return; } done(); return; }
+      prog = (i + 1) + "/" + steps.length; sync(); cur = () => runPhr(i); curChk = null;
+      const el = steps[i].go(); if(!el || !el.isConnected){ stop(); toast("內容已經改變，自動播放已停止。"); return; }
+      el.classList.add("auto-hl"); if(idle() || i === i0 || i === 0) el.scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(updJump, 700);
+      if(steps[i + 1]) pre(steps[i + 1].text);
       speakThen(steps[i].text, () => step(i + 1), my); };
     step(i0 || 0);
   }
@@ -9598,19 +9672,18 @@ const AUTO = (function(){
   function runRdText(){   // 短文閱讀：標題＋一句一句唸；播放中點哪一句就從那裡接著播
     runList([...document.querySelectorAll("#rdBody .rd-title, #rdBody .rd-sent")], r => r.dataset.th, ".rd-title, .rd-sent", 0, true);
   }
+  const muted = () => { if(!MUTED) return false; toast("目前是靜音，請先點上方的「發音」取消靜音，再按自動播放。"); return true; };
   function toggle(){ if(on){ stop(); return; }
-    if(paused){ resume(); return; }
-    if(document.getElementById("readView").style.display === "block" && document.querySelector("#rdBody .rd-wr")) runRdWords();
-    else if(document.getElementById("readView").style.display === "block" && document.querySelector("#rdBody .rd-text")) runRdText();
-    else if(document.getElementById("phraseView").style.display === "block") runPhr();
-    else if(currentMode === "flashcards") runFlash(); else runRef(); }
-  // 離開頁面（切到別的 App／分頁、鎖屏）時，瀏覽器會暫停音訊，回來後計時器還在跑但音檔出不來：所以一離開就停止自動播放，回來按一下再開始
-  const leave = () => { if(on){ stop(); try{ if(_audioEl) _audioEl.pause(); }catch(e){} } };
-  document.addEventListener("visibilitychange", () => { if(document.hidden) leave(); });
-  window.addEventListener("pagehide", leave);
-  document.addEventListener("click", e => { if(on && e.target.closest("#viewTabs button")) leave(); }, true);   // 切到別的分頁（地圖、測驗…）也停止
+    if(paused){ if(pausedOk()){ if(muted()) return; resume(); return; } paused = null; sync0(); }   // 暫停的位置已經不在這個畫面了：重新開始
+    if(muted()) return;
+    const k = modeKey();
+    if(k === "rdw") runRdWords(); else if(k === "rdt") runRdText(); else if(k === "phr") runPhr(); else if(k === "flash") runFlash(); else runRef(); }
+  // 離開頁面（切到別的 App／分頁、鎖屏）時，瀏覽器會暫停音訊：先暫停並記住位置，回來按「繼續播放」就從這一步接著播
+  document.addEventListener("visibilitychange", () => { if(document.hidden) park(); });
+  window.addEventListener("pagehide", park);
+  document.addEventListener("click", e => { if(on && e.target.closest("#viewTabs button")) park(); setTimeout(sync0, 80); }, true);   // 切到別的分頁（地圖、測驗…）：暫停，回來可以繼續
   document.addEventListener("click", e => {   // 播放中點某個字／某一句：從那裡重新開始接著播
-    if(!on || !ctx) return; const t = e.target; if(!t.closest || t.closest(".auto-btn")) return;
+    if(!on || !ctx) return; const t = e.target; if(!t.closest || t.closest(".auto-btn, #autoJump")) return;
     if(t.closest(".rd-tok, #rdPop, .rd-pop")){ pause(); try{ if(_audioEl) _audioEl.pause(); }catch(x){} return; }   // 點到短文裡的單字：暫停自動播放（可按「繼續播放」接著播），照原本的方式唸單字並顯示意思
     let i = -1;
     if(ctx.find) i = ctx.find(t); else { const row = ctx.rowSel && t.closest(ctx.rowSel); if(row) i = ctx.rows.indexOf(row); }
@@ -9618,10 +9691,11 @@ const AUTO = (function(){
     if(t.closest("button, a, input, select, textarea") && !t.closest(ctx.allow || ".rd-say")) return;   // 卡片裡的其他按鈕照原本功能
     e.stopPropagation(); e.preventDefault(); ctx.go(i);
   }, true);
-  return {stop, toggle, pause};
+  function stopKeep(){ const p = paused; stop(); paused = p; sync0(); }   // 重畫單字表時停掉正在播的，但保留「暫停的位置」
+  return {stop, stopKeep, toggle, pause, park};
 })();
 document.addEventListener("click", e => { if(e.target.closest && e.target.closest(".auto-btn")){ e.stopPropagation(); AUTO.toggle(); } }, true);
-["refBtn","flashBtn","mapBtn","travelBtn","phraseBtn","alphaBtn","regionBtn","readBtn","culBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => AUTO.stop()));
+["refBtn","flashBtn","mapBtn","travelBtn","phraseBtn","alphaBtn","regionBtn","readBtn","culBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => AUTO.park()));
 function refCurrentWord(){   // 單字表目前看的單字：最後點過的卡片，否則是畫面最上面那張
   const cards = [...document.querySelectorAll("#referenceView .word-card")];
   if(window._refLast && cards.some(c => c.dataset.th === window._refLast)) return window._refLast;
@@ -11385,7 +11459,7 @@ const PHR = (function(){
     }
     g = g0; return [...new Set(out)];
   }
-  function setGender(v){ if(v !== "m" && v !== "f") return; if(v === g) return; AUTO.stop(); g = v; save(); if(inited) render(); }
+  function setGender(v){ if(v !== "m" && v !== "f") return; if(v === g) return; AUTO.stopKeep(); g = v; save(); if(inited) render(); }
   function setQuery(v){ AUTO.stop(); query = (v || "").trim(); if(!query) scope = null; if(inited) render(); }
   return {init, render, allTexts, setGender, setQuery, autoSteps, pickOf: key => pick[key], getQuery: () => query};
 })();
@@ -11442,8 +11516,14 @@ const SETPG = (function(){
   $("setTheme").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; try{ localStorage.setItem("theme", b.dataset.th); }catch(x){} applyTheme(); });
   try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
   applyTheme();
-  const syncEx = () => document.querySelectorAll("#setAutoEx button").forEach(b => b.classList.toggle("active", (b.dataset.x === "1") === AUTOEX));
-  $("setAutoEx").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTOEX = b.dataset.x === "1"; try{ localStorage.setItem("autoex", AUTOEX ? "1" : "0"); }catch(x){} syncEx(); });
+  const syncEx = () => {
+    document.querySelectorAll("#setAutoEx button").forEach(b => b.classList.toggle("active", b.dataset.x === (AUTOMODE === "both" ? "1" : AUTOMODE === "word" ? "0" : "2")));
+    document.querySelectorAll("#setAutoGap button").forEach(b => b.classList.toggle("active", +b.dataset.g === AUTOGAP));
+    document.querySelectorAll("#setAutoLoop button").forEach(b => b.classList.toggle("active", (b.dataset.l === "1") === AUTOLOOP));
+  };
+  $("setAutoEx").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTOMODE = b.dataset.x === "0" ? "word" : b.dataset.x === "2" ? "ex" : "both"; AUTOEX = AUTOMODE !== "word"; try{ localStorage.setItem("autoex", b.dataset.x); }catch(x){} syncEx(); });
+  $("setAutoGap").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTOGAP = +b.dataset.g; try{ localStorage.setItem("autogap", String(AUTOGAP)); }catch(x){} syncEx(); });
+  $("setAutoLoop").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; AUTOLOOP = b.dataset.l === "1"; try{ localStorage.setItem("autoloop", AUTOLOOP ? "1" : "0"); }catch(x){} syncEx(); });
   syncEx();
   setSpeed(SPEED); setVoice(VOICE);
   return {show, hide};
@@ -16705,6 +16785,12 @@ body.qz-full #quizBody > #qzStage{ flex:1 0 auto; display:flex; flex-direction:c
 }
 </style>
 <style id="featureHints">
+/* 自動播放：浮動的「停止／繼續」按鈕與「回到播放位置」放在畫面底部、導覽列上方，不蓋住內容 */
+.auto-bar.auto-float{ position:fixed; left:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; margin:0; }
+.auto-float[hidden], #autoJump[hidden]{ display:none !important; }
+#autoJump{ position:fixed; right:12px; bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom)); z-index:30; font:inherit; font-size:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:inherit; box-shadow:var(--shadow); cursor:pointer; }
+@media (min-width:900px){ .auto-bar.auto-float{ left:236px; bottom:16px; } #autoJump{ bottom:16px; } }
+
 /* ===== feature 維護：第一次使用提示的泡泡、「?」重看鈕、少一點小字用到的小元件（2026-12-01）=====
    只放功能需要的基本樣子；design 可以直接改這段或在 designHints 覆蓋。dark_gen.py 不處理這段，深色值寫在這裡。 */
 :root{ --hb-bg:#2b2420; --hb-ink:#fff; }
