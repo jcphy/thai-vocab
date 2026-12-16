@@ -16868,7 +16868,8 @@ html[data-theme="dark"]{ --hb-bg:#f3ece2; --hb-ink:#2b2420; }
     const r = el.getBoundingClientRect(), bw = bub.offsetWidth, bh = bub.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const navH = (document.getElementById("appNav") || {}).offsetHeight || 0;
     let top, cls;
-    if(cur.inBottom && r.height > bh + 40){ top = Math.max(r.top + 12, Math.min(r.bottom, vh - navH - 8) - bh - 12); cls = "inside"; }   // 字卡：放在卡片下緣內側，不蓋住卡片下面的按鈕
+    if(cur.inBottom && vh <= 600 && r.top - bh - 14 > 8){ top = r.top - bh - 10; cls = "above"; }   // 矮螢幕：按鈕列在卡片下方，泡泡改放卡片上方
+    else if(cur.inBottom && r.height > bh + 40){ top = Math.max(r.top + 12, Math.min(r.bottom, vh - navH - 8) - bh - 12); cls = "inside"; }   // 字卡：放在卡片下緣內側，不蓋住卡片下面的按鈕
     else if(r.bottom + bh + 14 < vh - navH - 8){ top = r.bottom + 10; cls = "below"; }
     else if(r.top - bh - 14 > 8){ top = r.top - bh - 10; cls = "above"; }
     else { top = Math.max(8, Math.min(r.top + 12, vh - navH - bh - 8)); cls = "inside"; }
